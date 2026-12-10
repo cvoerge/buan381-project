@@ -1,0 +1,13 @@
+Drug-level GLP-1 file: 414262 rows, 199608 prescribers
+Brand rows: {'Ozempic': 171191, 'Trulicity': 101479, 'Mounjaro': 97208, 'Rybelsus': 35474, 'Wegovy': 3956, 'Victoza 3-Pak': 2765, 'Victoza 2-Pak': 1417, 'Liraglutide': 771, 'Zepbound': 1}
+Prescribers with at least one Lilly or Novo Nordisk GLP-1 row: 199573
+2023 drug-level file: 337530 rows; 171374 prescribers with a Lilly or Novo GLP-1 row
+Kept prescribers with Lilly or Novo GLP-1 rows in both 2023 and 2024: 149751 (dropped 49822 new to GLP-1s in 2024)
+Provider-level file: 1416883 prescribers
+After joining on NPI: 149751 prescribers (0 had no provider-level record)
+Kept individual U.S. prescribers: dropped 3
+Dropped 8795 prescribers with a suppressed (blank) input value
+Ties (Lilly claims equal Novo claims), coded 0: 1227
+Eligible population: 140953 prescribers; Lilly-led share 0.3568
+Sample: 2000 prescribers drawn with pandas sample(random_state=381); Lilly-led share 0.3740
+Sample specialty counts: {'Primary care physician': 1190, 'NP or PA': 650, 'Other': 81, 'Endocrinology': 79}

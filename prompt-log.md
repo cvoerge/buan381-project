@@ -1,0 +1,20 @@
+# AI prompt log
+
+AI assistant: Claude (Anthropic), used in a single working session on 9 December 2026. The prompts below are my messages, in order, lightly trimmed for typos. Each is followed by a one-line note on what Claude produced. I wrote the explanatory text in Parts 0 to 9 myself; Claude placed it in the page and checked the numbers and facts in it.
+
+| # | My prompt | What Claude did |
+| --- | --- | --- |
+| 1 | "I'm doing my final project for BUAN/ECON 381 with Dr. Levkoff. Walk me through what I need to do." (attached the project instructions) | Summarized the deliverables, steps, acceptance tests and rubric. |
+| 2 | "Can you do all the steps for me if I get you the dataset and the question? I kind of want to do something obesity, GLP-1 or peptide related. I did a pitch on Novo Nordisk so I want to analyze that market. I'm also a futures trader, so I'd want to see if certain strategies (ORB, DOL sweep + IFVG) really have an edge. Any of those sound good?" | Checked that CMS Medicare Part D, CDC PLACES and NHANES data are public and current; recommended the GLP-1 topic and explained why the trading idea did not fit this assignment's rules (data licensing, no visible regression signal, discretionary setups). |
+| 3 | "OK, I want to do the GLP-1 one. What do I need to do next?" | Drafted the dataset proposal as a document and a note to send to Dr. Levkoff. |
+| 4 | "I need to use 2 datasets: should I use this one for regression or classification? It's due Friday but I'm trying to finish today." | Explained that the instructions allow one source if the outputs differ, and laid out a timeline. |
+| 5 | "Try now? Also I just talked to the professor and he said I need 2 datasets. Any other ideas?" | Revised the proposal: CDC PLACES county obesity data for regression, CMS prescriber data for classification. |
+| 6 | "Why exactly do I need 2 datasets, and which one is better for each task?" | Explained why PLACES suits regression (continuous output, visible signal) and CMS suits classification (natural binary output). |
+| 7 | (uploaded the PLACES county CSV) "Does this work?" | Cleaned the file (dropped 187 Kentucky and Pennsylvania counties with no estimates), wrote the cleaning script and the codebook, confirmed physical inactivity as the key input (r = 0.746). |
+| 8 | "Try one more time to access the websites." | Downloaded the CMS 2024 GLP-1 drug rows and provider file, checked class balance (35% Lilly-led), found that practice-profile inputs alone barely predict the output (AUC about 0.54), pulled the 2023 file and added the prior-year Lilly share as an input (AUC about 0.80); updated the proposal. |
+| 9 | "He said yes. I need you to start on the actual project. What do you need from me on the human side?" | Built the numeric engine (partitioning, cross-validation, least squares, natural cubic spline, kNN, ridge and lasso, logit and probit by iterative estimation, AUC and ROC), the ten-Part HTML activity, and the Python and R replication scripts; verified that all 205 default-setting values agree across the page, Python and R. |
+| 10 | (wrote a first draft of the Part 0 introduction) | Fact-checked it: Novo's February 2026 guidance of a 5% to 13% sales decline and the Lilly vs Novo P/E gap were confirmed; my "about 10% of people who need it are getting it" figure could not be sourced, so it was replaced with the Lancet Diabetes & Endocrinology eligibility estimate (27% of adults aged 25 to 64 in 99 countries). |
+
+## Recommended course prompts
+
+The build followed the order of the course's recommended prompts: plan (Prompt 1), skeleton and styles (2), shared tools with a seeded random number generator and partition export (3), descriptive panels (4), regression candidates and benchmark with the parameter-space diagram (5), classification candidates and benchmark with confusion matrix, ROC curves and threshold slider (6), tuning and regularization panels (7), replication scripts with a comparison table (8), explanatory text placement and checking (9), and a final audit against the acceptance tests (10).
