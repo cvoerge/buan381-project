@@ -2,322 +2,441 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GLP-1 Demand and Competition: Choosing a Predictive Model</title>
 <style>
-:root { --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --bg:#f8fafc; --card:#ffffff; --accent:#1d4ed8; --train:#2563eb; --hold:#dc2626; }
-* { box-sizing: border-box; }
-body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; font-size:16px; }
-header.top { background:#0f172a; color:#fff; padding:28px 20px 22px; }
-header.top h1 { margin:0 0 6px; font-size:1.7rem; line-height:1.25; }
-header.top p { margin:0; color:#cbd5e1; }
-nav.parts { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:4px; padding:8px 12px; }
-nav.parts a { text-decoration:none; color:var(--accent); font-size:.86rem; padding:4px 8px; border-radius:6px; }
-nav.parts a:hover, nav.parts a:focus { background:#eff6ff; outline:none; }
-main { max-width:1180px; margin:0 auto; padding:10px 16px 60px; }
-section.part { margin-top:34px; }
-section.part > h2 { font-size:1.4rem; margin:0 0 4px; border-bottom:2px solid #0f172a; padding-bottom:4px; }
-.task-tag { font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
-.panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
-.panel > h3 { margin:0 0 8px; font-size:1.08rem; }
-.panel-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
-.restore { font-size:.82rem; color:var(--accent); cursor:pointer; text-decoration:underline; background:none; border:none; padding:0; }
-.grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
-.grid3 { display:grid; grid-template-columns: 260px 1fr; gap:16px; }
-@media (max-width: 860px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
-.controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; background:#f1f5f9; border-radius:8px; padding:10px 12px; margin-bottom:12px; }
-.controls.col { flex-direction:column; align-items:stretch; }
-.controls label { font-size:.88rem; display:flex; align-items:center; gap:6px; }
-.controls input[type=number] { width:90px; }
-.controls input[type=range] { width:150px; }
-input, select, button { font: inherit; font-size:.9rem; }
-button.btn { background:var(--accent); color:#fff; border:none; border-radius:6px; padding:5px 12px; cursor:pointer; }
-button.btn.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
-button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #93c5fd; outline-offset:1px; }
-.status { font-size:.85rem; color:#b45309; min-height:1.2em; }
-svg.chart { width:100%; height:auto; display:block; background:#fff; }
-svg .tick { font-size:11px; fill:#4b5563; }
-svg .alabel { font-size:12px; fill:#111827; }
-svg .ctitle { font-size:13px; font-weight:600; fill:#111827; }
-svg .ltext { font-size:11px; fill:#111827; }
-svg .annot { font-size:11px; }
-svg .barval { font-size:10px; fill:#374151; }
-table.tbl { border-collapse:collapse; width:100%; font-size:.88rem; margin:6px 0; }
-table.tbl th, table.tbl td { border:1px solid var(--line); padding:5px 7px; text-align:left; vertical-align:top; }
-table.tbl th { background:#f1f5f9; }
-table.tbl tr.hl td { background:#fef9c3; font-weight:600; }
-table.tbl td.num, table.tbl th.num { text-align:right; font-variant-numeric: tabular-nums; }
-.corr td { text-align:center; font-variant-numeric: tabular-nums; }
-.yours { border-left:4px solid #0f172a; background:#fff; padding:10px 14px; border-radius:0 8px 8px 0; color:#1f2937; margin:12px 0; }
-.yours p { margin:6px 0; }
-.yours.placeholder { border:2px dashed #94a3b8; background:#f8fafc; color:#64748b; font-style:italic; border-radius:8px; }
-.eq { font-family: "Cambria Math", Cambria, Georgia, serif; font-size:1.02rem; }
-.note { font-size:.86rem; color:var(--muted); }
-.kpi { display:inline-block; background:#eff6ff; border-radius:8px; padding:6px 10px; margin:4px 8px 4px 0; font-size:.9rem; }
-.cm { border-collapse:collapse; margin:6px 0; font-size:.92rem; }
-.cm td, .cm th { border:1px solid #cbd5e1; padding:8px 12px; text-align:center; }
-.cm .tn, .cm .tp { background:#dcfce7; } .cm .fp, .cm .fn { background:#fee2e2; }
-details.script { background:#0f172a; color:#e2e8f0; border-radius:8px; padding:10px 14px; margin:12px 0; }
-details.script summary { cursor:pointer; font-weight:600; }
-details.script pre { overflow:auto; font-size:.78rem; line-height:1.4; max-height:520px; }
-.legend-inline span { display:inline-flex; align-items:center; gap:5px; margin-right:14px; font-size:.85rem; }
-.sw { width:12px; height:12px; display:inline-block; border-radius:2px; }
-.small { font-size:.85rem; }
-footer { text-align:center; color:var(--muted); font-size:.85rem; padding:30px 10px; }
+/* Layout and tokens follow the course labs: one column of prose at 70ch, full-width lab sections
+   with sticky controls on the left and panels on the right. Fonts fall back to system fonts so the
+   page needs no network connection. */
+:root{
+  color-scheme:light;
+  --bg:#F4F6F4; --panel:#FFFFFF; --ink:#1C2426; --muted:#5E6B6E; --rule:#D9DFDD; --rule-soft:#EAEEEC;
+  --truth:#C8372D; --fit:#1E3A8A; --const:#2E7D32; --dots:#6F7E83; --mean:#B45309; --median:#6D28D9; --bar:#C9D2D5;
+  --accent:#0E7C7B; --accent-ink:#FFFFFF; --warn-bg:#FFF4E5; --warn-ink:#7A4B00; --ok-bg:#E6F4EA; --ok-ink:#1E6B3A; --bad-bg:#FBE9E7; --bad-ink:#8E2A22;
+  --focus:#0E7C7B;
+  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+main{max-width:1180px;margin:0 auto;padding:28px 16px 80px;}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;max-width:26ch;}
+h2{font-size:1.4rem;font-weight:600;margin:56px 0 10px;letter-spacing:-.005em;}
+h2 .partno{display:block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 6px;}
+p{margin:0 0 12px;max-width:70ch;}
+a{color:var(--accent);}
+.lede{font-size:1.08rem;color:var(--muted);max-width:66ch;}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin:6px 0 14px;padding:0;list-style:none;}
+.toc li a{text-decoration:none;border-bottom:1px solid var(--rule);}
+.math{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.08em;font-style:italic;}
+
+/* labs */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start;margin-top:22px;}
+@media (max-width:860px){.lab{grid-template-columns:1fr;}}
+.controls{position:sticky;top:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;min-width:0;}
+@media (max-width:860px){.controls{position:static;}}
+.ctl{margin-bottom:14px;}
+.ctl:last-child{margin-bottom:0;}
+.ctl .t{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px;}
+.ctl .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35;}
+input[type=number],input[type=text],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:6px 8px;width:100%;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0;}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:6px 3px;background:var(--bg);color:var(--ink);border:0;border-right:1px solid var(--rule);cursor:pointer;white-space:nowrap;min-width:0;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+.seg.wrap2{flex-direction:column;}
+.seg.wrap2 button{flex:1 1 auto;border-right:0;border-bottom:1px solid var(--rule);white-space:normal;text-align:left;padding:7px 9px;}
+.seg.wrap2 button:last-child{border-bottom:0;}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer;}
+.check input{margin-top:5px;accent-color:var(--accent);}
+.checks{display:flex;flex-direction:column;gap:3px;}
+.checks label{display:flex;gap:6px;align-items:center;font-size:.9rem;cursor:pointer;}
+.checks input{accent-color:var(--accent);}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.params .g{display:flex;flex-direction:column;gap:2px;}
+.params .g span{font-size:.78rem;color:var(--muted);}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px;}
+button.b{font:inherit;font-size:.95rem;font-weight:600;padding:9px 10px;border-radius:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;}
+button.b.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);grid-column:1 / -1;font-size:1.02rem;padding:11px;}
+button.b.secondary{border-color:var(--accent);color:var(--accent);background:var(--panel);font-size:.86rem;padding:7px 8px;}
+button.b.link{border:0;background:none;color:var(--accent);padding:2px 0;font-weight:500;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.seedbox{display:flex;gap:8px;align-items:center;}
+.seedbox input[type=number]{flex:1;}
+.seedbox .check{flex:none;white-space:nowrap;}
+.lamrow{display:flex;gap:8px;align-items:center;}
+.lamrow input[type=range]{flex:1;margin:0;}
+.lamread{font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px;}
+.lamread b{color:var(--ink);font-weight:600;}
+.restore{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule-soft);}
+.statusline{margin-top:10px;font-size:.88rem;color:var(--warn-ink);min-height:1.2em;}
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 10px;min-width:0;}
+.panel h3{font-size:.95rem;font-weight:600;margin:0 0 8px;color:var(--ink);}
+.panel .cap{font-size:.82rem;color:var(--muted);margin:6px 0 0;max-width:none;line-height:1.4;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:700px){.two{grid-template-columns:1fr;}}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+@media (max-width:600px){.status{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.stat .k{font-size:.74rem;color:var(--muted);line-height:1.2;}
+.stat .v{font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat .v.fit{color:var(--fit);} .stat .v.truth{color:var(--truth);} .stat .v.acc{color:var(--accent);}
+.small{font-size:.86rem;color:var(--muted);}
+.note{font-size:.84rem;color:var(--muted);}
+
+/* tables */
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem;margin-top:4px;}
+table.cmp th,table.cmp td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top;}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;}
+table.cmp th{font-weight:600;font-size:.8rem;color:var(--muted);}
+table.cmp tr.hl td{background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:600;}
+table.cmp.txt th,table.cmp.txt td{text-align:left;}
+table.corr td{text-align:center;}
+.cmp-wrap{overflow-x:auto;}
+
+/* confusion matrix */
+.cmgrid{display:grid;grid-template-columns:minmax(110px,1.2fr) 1fr 1fr .7fr;gap:6px;margin:6px 0 14px;max-width:640px;}
+.cmgrid .cmh{font-size:.8rem;color:var(--muted);font-weight:600;align-self:center;line-height:1.25;}
+.cmgrid .cell{border-radius:8px;padding:10px 12px;text-align:center;min-width:0;}
+.cmgrid .cell b{display:block;font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;}
+.cmgrid .cell span{display:block;font-size:.74rem;margin-top:3px;}
+.cmgrid .cell.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.cmgrid .cell.bad{background:var(--bad-bg);color:var(--bad-ink);}
+.cmgrid .cell.sum{background:var(--rule-soft);color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;font-size:1.05rem;align-self:center;}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding-top:12px;border-top:1px solid var(--rule-soft);}
+.metrics .k{display:block;font-size:.74rem;color:var(--muted);line-height:1.2;}
+.metrics b{display:block;font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;}
+.metrics i{display:block;font-style:normal;font-family:"Times New Roman",Times,Georgia,serif;font-size:.84rem;color:var(--muted);}
+
+/* prose blocks (the student's explanations) */
+.block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
+.block p{max-width:none;}
+.block p:last-child{margin-bottom:0;}
+.block .tag{font-weight:600;font-size:.86rem;margin:0 0 4px;}
+.block.try{border-color:var(--accent);} .block.try .tag{color:var(--accent);}
+.block.think{border-color:var(--fit);} .block.think .tag{color:var(--fit);}
+.block.check{border-color:var(--const);} .block.check .tag{color:var(--const);}
+.block.mine{border-color:var(--ink);}
+.block.placeholder{border:2px dashed var(--rule);color:var(--muted);font-style:italic;background:transparent;border-radius:8px;}
+.sources{font-size:.82rem;color:var(--muted);}
+
+/* charts */
+svg.chart{width:100%;height:auto;display:block;}
+svg .tick{font-size:11px;fill:#5E6B6E;}
+svg .alabel{font-size:12px;fill:#5E6B6E;}
+svg .ctitle{font-size:12.5px;font-weight:600;fill:#1C2426;}
+svg .ltext{font-size:11px;fill:#1C2426;}
+svg .annot{font-size:11px;}
+svg .barval{font-size:10px;fill:#5E6B6E;}
+i.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;}
+
+/* scripts */
+.code-seg{max-width:260px;margin:14px 0 10px;}
+.codewrap{max-width:980px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);overflow:hidden;margin-bottom:18px;}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--rule-soft);font-size:.88rem;font-weight:600;}
+.codebar em{font-style:normal;font-weight:400;color:var(--muted);margin-left:8px;}
+.codewrap pre{margin:0;padding:14px 16px;overflow:auto;max-height:72vh;font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink);tab-size:4;}
+code{font-family:var(--mono);font-size:.88em;background:var(--rule-soft);padding:1px 4px;border-radius:4px;}
+.codewrap code{background:none;padding:0;}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.84rem;}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important;}}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>GLP-1 Demand and Competition: Choosing a Predictive Model</h1>
-  <p>BUAN / ECON 381 · Dr. Levkoff · An interactive activity on model selection, cross-validation, tuning and regularization</p>
-</header>
-<nav class="parts" aria-label="Parts">
-  <a href="#p0">0 Introduction</a><a href="#p1">1 Regression data</a><a href="#p2">2 Regression models</a><a href="#p3">3 Regression benchmark</a><a href="#p4">4 Regression tuning</a>
-  <a href="#p5">5 Classification data</a><a href="#p6">6 Classification models</a><a href="#p7">7 Classification benchmark</a><a href="#p8">8 Classification tuning</a><a href="#p9">9 Closing</a><a href="#scripts">Scripts</a>
-</nav>
 <main>
+<h1>GLP-1 demand and competition: choosing a predictive model</h1>
+<p class="lede">Ten parts, two prediction problems. The regression task asks where obesity, and so demand for GLP-1 drugs, is concentrated across U.S. counties. The classification task asks which Medicare prescribers lean toward Eli Lilly rather than Novo Nordisk. For each, you explore the data, meet the candidate models, partition and cross-validate to pick one, and then tune and regularize every candidate to see whether the choice survives.</p>
+<ul class="toc">
+  <li><a href="#p0">Part 0. Introduction</a></li>
+  <li><a href="#p1">Part 1. County data</a></li>
+  <li><a href="#p2">Part 2. Regression candidates</a></li>
+  <li><a href="#p3">Part 3. Regression benchmark</a></li>
+  <li><a href="#p4">Part 4. Regression tuning</a></li>
+  <li><a href="#p5">Part 5. Prescriber data</a></li>
+  <li><a href="#p6">Part 6. Classification candidates</a></li>
+  <li><a href="#p7">Part 7. Classification benchmark</a></li>
+  <li><a href="#p8">Part 8. Classification tuning</a></li>
+  <li><a href="#p9">Part 9. Closing</a></li>
+  <li><a href="#scripts">R and Python scripts</a></li>
+</ul>
+<p>Every model on this page is estimated live in your browser from the data embedded in the file; nothing is pre-computed. Each task has its own seed, training fraction and number of folds <span class="math">K</span> (Parts 3 and 7), and the same seed always gives the same partition and the same numbers. Training rows are <span style="color:var(--fit);font-weight:600">blue dots</span> and holdout rows are <span style="color:var(--truth);font-weight:600">red triangles</span>. <span class="math">E<sub>in</sub></span> is the error on the rows a model was fitted to, the cross-validated error is the average over the <span class="math">K</span> folds, and <span class="math">E<sub>out</sub></span> is the error on holdout rows the model never saw. The cost is <span class="math">C(β)</span> and the regularization parameter is <span class="math">λ</span>. Defaults: seed 381, 70% training, <span class="math">K</span> = 5.</p>
 
-<!-- ================= PART 0 ================= -->
-<section class="part" id="p0">
-  <h2>Part 0. Introduction</h2>
-  {{TEXT_P0}}
-  <div class="panel">
-    <h3>The two prediction problems</h3>
-    <table class="tbl">
-      <thead><tr><th>Task</th><th>Prediction problem</th><th>Data</th></tr></thead>
-      <tbody>
-        <tr><td>Regression</td><td>Predict a county's adult obesity rate from its health-behavior and access profile, in order to see which community risk factors signal GLP-1 demand and where a manufacturer should invest in marketing and patient-access programs.</td><td>CDC PLACES county estimates, 2025 release (2,956 counties)</td></tr>
-        <tr><td>Classification</td><td>Predict whether a prescriber's GLP-1 prescribing leans toward Eli Lilly or Novo Nordisk from their prior-year GLP-1 prescribing and the profile of their Medicare practice, in order to decide which prescribers Novo Nordisk should target to defend or win back share.</td><td>CMS Medicare Part D prescribers, 2023 and 2024 (a 2,000-prescriber sample)</td></tr>
-      </tbody>
-    </table>
-    <h3 style="margin-top:14px">How to use this page</h3>
-    <ul class="small">
-      <li>Every model is estimated in your browser, live, from the data embedded in this file. Nothing is pre-computed.</li>
-      <li>Each task has a <b>seed</b>, a <b>training share</b> and a <b>number of folds K</b> (Parts 3 and 7). The same seed always gives the same partition and the same numbers. <b>Re-partition</b> draws a new seed unless <b>Lock seed</b> is checked.</li>
-      <li>Training rows are always <span style="color:var(--train);font-weight:600">blue dots</span>; holdout rows are always <span style="color:var(--hold);font-weight:600">red triangles</span>.</li>
-      <li>Every panel has a <b>Restore defaults</b> link. Default settings: seed 381, 70% training, K = 5.</li>
-      <li>Notation: the cost function is C(β), the coefficient vector is β, and the regularization parameter is λ.</li>
-    </ul>
-  </div>
-</section>
+<!-- =================================================================== PART 0 -->
+<h2 id="p0"><span class="partno">Part 0</span>Introduction: two questions a GLP-1 maker would pay to answer</h2>
+{{TEXT_P0}}
+<div class="panel" style="max-width:980px">
+  <h3>The two prediction problems</h3>
+  <div class="cmp-wrap"><table class="cmp txt">
+    <thead><tr><th>Task</th><th>Prediction problem</th><th>Data</th></tr></thead>
+    <tbody>
+      <tr><td><b>Regression</b></td><td>Predict a county's adult obesity rate from its health-behavior and access profile, in order to see which community risk factors signal GLP-1 demand and where a manufacturer should invest in marketing and patient-access programs.</td><td>CDC PLACES county estimates, 2025 release; 2,956 counties</td></tr>
+      <tr><td><b>Classification</b></td><td>Predict whether a prescriber's GLP-1 prescribing leans toward Eli Lilly or Novo Nordisk from their prior-year GLP-1 prescribing and the profile of their Medicare practice, in order to decide which prescribers Novo Nordisk should target to defend or win back share.</td><td>CMS Medicare Part D prescribers, 2023 and 2024; a 2,000-prescriber sample</td></tr>
+    </tbody>
+  </table></div>
+</div>
 
-<!-- ================= PART 1 ================= -->
-<section class="part" id="p1">
-  <div class="task-tag">Regression task</div>
-  <h2>Part 1. The county data and its descriptive features</h2>
-  {{TEXT_P1}}
+<!-- =================================================================== PART 1 -->
+<h2 id="p1"><span class="partno">Part 1 · Regression</span>The county data and its descriptive features</h2>
+{{TEXT_P1}}
+<div class="two" style="margin-top:18px">
   <div class="panel"><h3>Data card</h3><div id="r_card"></div></div>
   <div class="panel"><h3>Variables</h3><div id="r_vars"></div></div>
-  <div class="panel">
-    <div class="panel-head"><h3>Distribution explorer</h3><button class="restore" id="r_dist_reset">Restore defaults</button></div>
-    <div class="grid3">
-      <div class="controls col"><label for="r_dist_var">Variable</label><select id="r_dist_var"></select>
-        <label for="r_dist_bins">Bins <span id="r_dist_bins_v"></span></label><input type="range" id="r_dist_bins" min="10" max="60" step="5" value="30"></div>
-      <div><div id="r_dist_plot"></div><div id="r_dist_stats"></div></div>
-    </div>
+</div>
+<section class="lab" aria-label="Distribution explorer for the county data">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="r_dist_var">Variable</label><select id="r_dist_var"></select></div>
+    <div class="ctl"><label class="t" for="r_dist_bins">Bins</label><div class="lamrow"><input type="range" id="r_dist_bins" min="10" max="60" step="5" value="30"><b id="r_dist_bins_v" style="min-width:2ch"></b></div></div>
+    <div class="restore"><button class="b link" type="button" id="r_dist_reset">Restore defaults</button></div>
   </div>
-  <div class="panel"><h3>Correlation matrix</h3><p class="note">All numeric variables, including the output. The cell outlined in black marks the key input: the numeric input with the largest correlation with obesity in absolute value.</p><div id="r_corr"></div></div>
-  <div class="panel">
-    <div class="panel-head"><h3>Input versus output</h3><button class="restore" id="r_sc_reset">Restore defaults</button></div>
-    <div class="controls"><label>Input on the horizontal axis <select id="r_sc_x"></select></label><label><input type="checkbox" id="r_sc_color"> Color points by census region</label></div>
-    <div id="r_sc_plot"></div><div id="r_sc_note" class="note"></div>
+  <div class="stage">
+    <div class="panel"><h3>Distribution</h3><div id="r_dist_plot"></div><div id="r_dist_stats"></div></div>
+  </div>
+</section>
+<section class="lab" aria-label="Correlation matrix and scatter of an input against obesity">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="r_sc_x">Input on the horizontal axis</label><select id="r_sc_x"></select></div>
+    <div class="ctl"><label class="check"><input type="checkbox" id="r_sc_color"> <span>Color points by census region</span></label></div>
+    <div class="restore"><button class="b link" type="button" id="r_sc_reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel"><h3>An input against obesity</h3><div id="r_sc_plot"></div><p class="cap" id="r_sc_note"></p></div>
+    <div class="panel"><h3>Correlation matrix</h3><p class="cap" style="margin:0 0 6px">All numeric variables, including the output. The outlined cell marks the key input: the numeric input with the largest correlation with obesity in absolute value.</p><div id="r_corr"></div></div>
   </div>
 </section>
 
-<!-- ================= PART 2 ================= -->
-<section class="part" id="p2">
-  <div class="task-tag">Regression task</div>
-  <h2>Part 2. The model candidates in four segments</h2>
-  {{TEXT_P2}}
-  <div class="panel"><h3>Candidates</h3><div id="r_cands"></div></div>
-  <div class="panel"><h3>What is a spline?</h3>{{TEXT_SPLINE}}<div id="r_spline_demo_ctrl" class="controls"><label>Interior knots <input type="range" id="r_sd_knots" min="1" max="5" value="3"> <span id="r_sd_knots_v">3</span></label><label><input type="checkbox" id="r_sd_poly" checked> Show degree-4 polynomial for comparison</label><button class="restore" id="r_sd_reset">Restore defaults</button></div><div id="r_spline_demo"></div></div>
+<!-- =================================================================== PART 2 -->
+<h2 id="p2"><span class="partno">Part 2 · Regression</span>The model candidates, in four segments</h2>
+{{TEXT_P2}}
+<div class="panel" style="margin-top:18px"><h3>Candidates</h3><div class="cmp-wrap" id="r_cands"></div></div>
+<h3 style="margin-top:28px">What is a spline?</h3>
+{{TEXT_SPLINE}}
+<section class="lab" aria-label="A natural cubic spline with an adjustable number of knots">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="r_sd_knots">Interior knots</label><div class="lamrow"><input type="range" id="r_sd_knots" min="1" max="5" value="3"><b id="r_sd_knots_v" style="min-width:2ch">3</b></div>
+      <div class="hint">Knots sit at evenly spaced quantiles of physical inactivity; the purple dashed lines mark them.</div></div>
+    <div class="ctl"><label class="check"><input type="checkbox" id="r_sd_poly" checked> <span>Show the degree-4 polynomial, which has the same 5 parameters as a 3-knot spline</span></label></div>
+    <div class="restore"><button class="b link" type="button" id="r_sd_reset">Restore defaults</button></div>
+  </div>
+  <div class="stage"><div class="panel"><h3>A natural cubic spline fitted to all 2,956 counties</h3><div id="r_spline_demo"></div></div></div>
 </section>
 
-<!-- ================= PART 3 ================= -->
-<section class="part" id="p3">
-  <div class="task-tag">Regression task</div>
-  <h2>Part 3. Partitioning, cross-validation and the benchmark</h2>
-  {{TEXT_P3}}
-  <div class="panel">
-    <div class="panel-head"><h3>Partition and settings</h3><button class="restore" id="r_reset">Restore defaults</button></div>
-    <div class="controls">
-      <label>Seed <input type="number" id="r_seed" value="381" min="0" step="1"></label>
-      <label><input type="checkbox" id="r_lock"> Lock seed</label>
-      <button class="btn" id="r_repart">Re-partition data</button>
-      <label>Training share <input type="range" id="r_share" min="0.5" max="0.9" step="0.05" value="0.7"> <span id="r_share_v">70%</span></label>
-      <label>K <select id="r_K"><option>3</option><option selected>5</option><option>10</option><option value="n">n (leave-one-out)</option></select></label>
-      <label>Spline knots <input type="range" id="r_knots" min="1" max="5" value="3"> <span id="r_knots_v">3</span></label>
-      <label>kNN k <select id="r_k"></select></label>
-      <button class="btn secondary" id="r_dl_part">Download partition (CSV)</button>
-      <button class="btn secondary" id="r_dl_vals">Download all values (JSON)</button>
+<!-- =================================================================== PART 3 -->
+<h2 id="p3"><span class="partno">Part 3 · Regression</span>Partitioning, cross-validation and the benchmark</h2>
+{{TEXT_P3}}
+<section class="lab" id="lab-r" aria-label="Partition, cross-validate and benchmark the regression candidates">
+  <div class="controls">
+    <div class="ctl"><span class="t">Training fraction</span>
+      <div class="seg" role="group" aria-label="Training fraction" id="r_share"><button type="button" data-v="0.5">50%</button><button type="button" data-v="0.6">60%</button><button type="button" data-v="0.7" aria-pressed="true">70%</button><button type="button" data-v="0.8">80%</button><button type="button" data-v="0.9">90%</button></div></div>
+    <div class="ctl"><span class="t">Folds <span class="math">K</span></span>
+      <div class="seg" role="group" aria-label="Number of folds" id="r_K"><button type="button" data-v="3">3</button><button type="button" data-v="5" aria-pressed="true">5</button><button type="button" data-v="10">10</button><button type="button" data-v="n">n (LOO)</button></div>
+      <div class="hint">n is leave-one-out: every training county is its own fold.</div></div>
+    <div class="ctl"><label class="t" for="r_seed">Random seed</label>
+      <div class="seedbox"><input type="number" id="r_seed" value="381" min="0" step="1"><label class="check"><input type="checkbox" id="r_lock"> Lock seed</label></div>
+      <div class="hint">Re-partition draws a new seed unless Lock seed is ticked. Type a seed to reproduce a split.</div></div>
+    <div class="btns"><button class="b primary" type="button" id="r_repart">Re-partition data</button></div>
+    <div class="ctl"><label class="t" for="r_knots">Spline interior knots</label><div class="lamrow"><input type="range" id="r_knots" min="1" max="5" value="3"><b id="r_knots_v" style="min-width:2ch">3</b></div></div>
+    <div class="ctl"><label class="t" for="r_k">kNN neighbors <span class="math">k</span></label><select id="r_k"></select></div>
+    <div class="ctl"><span class="t">Curves on the partition plot</span><div class="checks" id="r_curve_boxes"></div></div>
+    <div class="btns"><button class="b secondary" type="button" id="r_dl_part">Partition (CSV)</button><button class="b secondary" type="button" id="r_dl_vals">All values (JSON)</button></div>
+    <div class="restore"><button class="b link" type="button" id="r_reset">Restore defaults</button></div>
+    <div class="statusline" id="r_status" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The partition and the bivariate fits</h3>
+      <div id="r_part_plot"></div>
+      <div class="status">
+        <div class="stat"><div class="k">training / holdout</div><div class="v" id="r_st_counts">–</div></div>
+        <div class="stat"><div class="k">optimal polynomial degree</div><div class="v" id="r_st_opt">–</div></div>
+        <div class="stat"><div class="k">selected on cross-validated RMSE</div><div class="v acc" id="r_st_sel">–</div></div>
+        <div class="stat"><div class="k"><span class="math">E<sub>out</sub></span> of the selected model</div><div class="v truth" id="r_st_eout">–</div></div>
+      </div>
+      <p class="cap" id="r_counts"></p>
     </div>
-    <div id="r_status" class="status" aria-live="polite"></div>
-    <div id="r_counts" class="small"></div>
-  </div>
-  <div class="panel">
-    <h3>The partition and the bivariate fits</h3>
-    <div class="controls" id="r_curve_boxes"></div>
-    <div id="r_part_plot"></div>
-  </div>
-  <div class="panel"><h3>Benchmark table</h3><p class="note">Error metric: RMSE, in percentage points of obesity prevalence. The highlighted row has the lowest cross-validated error overall; the optimal polynomial degree is the degree with the lowest cross-validated error among degrees 1 to 4.</p><div id="r_bench"></div><div id="r_bench_note" class="small"></div></div>
-  <div class="grid2">
-    <div class="panel"><h3>Error against polynomial degree</h3><div id="r_deg_plot"></div></div>
-    <div class="panel"><h3>Comparing across segments</h3><div id="r_bars"></div></div>
-  </div>
-  <div class="grid2">
-    <div class="panel"><h3>Predicted against actual: linear multivariate</h3><div id="r_pva_lin"></div></div>
-    <div class="panel"><h3>Predicted against actual: kNN</h3><div id="r_pva_knn"></div></div>
-  </div>
-  <div class="panel"><h3>Estimated coefficients</h3><p class="note">Coefficients multiply standardized features (each feature minus its training mean, divided by its training standard deviation), so their sizes can be compared.</p><div id="r_coefs"></div></div>
-  <div class="panel">
-    <div class="panel-head"><h3>Parameter space search</h3><button class="restore" id="r_ps_reset">Restore defaults</button></div>
-    <p class="note">The map shows the level curves of the cost C(β), the mean squared error on the training partition, for the degree-1 model ŷ = β<sub>0</sub> + β<sub>1</sub>z, where z is physical inactivity standardized with training statistics. The black dot is the least-squares solution. The red path is a gradient descent search: from the starting guess, each step moves against the gradient of C(β), scaled by the learning rate η.</p>
-    <div class="controls">
-      <label>Start β<sub>0</sub> <input type="number" id="r_gd_b0" value="30" step="1"></label>
-      <label>Start β<sub>1</sub> <input type="number" id="r_gd_b1" value="-3" step="1"></label>
-      <label>Learning rate η <input type="range" id="r_gd_eta" min="0.01" max="1.1" step="0.01" value="0.1"> <span id="r_gd_eta_v">0.10</span></label>
-      <label>Steps <input type="number" id="r_gd_steps" value="60" min="1" max="500"></label>
+    <div class="panel"><h3>Benchmark table (RMSE, percentage points of obesity)</h3><div class="cmp-wrap" id="r_bench"></div><p class="cap" id="r_bench_note"></p></div>
+    <div class="two">
+      <div class="panel"><h3>Error against polynomial degree</h3><div id="r_deg_plot"></div></div>
+      <div class="panel"><h3>Comparing across segments</h3><div id="r_bars"></div></div>
     </div>
-    <div class="grid2"><div id="r_ps_map"></div><div><div id="r_ps_trace"></div><div id="r_ps_info" class="small"></div></div></div>
-    <h3 style="margin-top:16px">The optimal polynomial's parameter space</h3>
-    <p class="note">The optimal polynomial has more than two coefficients, so the map is drawn over two of them while every other coefficient is held at its least-squares estimate.</p>
-    <div class="controls"><label>Coefficients on the axes <select id="r_ps_pair"></select></label></div>
-    <div id="r_ps_poly"></div>
+    <div class="two">
+      <div class="panel"><h3>Predicted against actual: linear multivariate</h3><div id="r_pva_lin"></div></div>
+      <div class="panel"><h3>Predicted against actual: kNN</h3><div id="r_pva_knn"></div></div>
+    </div>
+    <div class="panel"><h3>Estimated coefficients</h3><p class="cap" style="margin:0 0 4px">Coefficients multiply standardized features (each feature minus its training mean, divided by its training standard deviation), so their sizes can be compared.</p><div id="r_coefs"></div></div>
   </div>
 </section>
 
-<!-- ================= PART 4 ================= -->
-<section class="part" id="p4">
-  <div class="task-tag">Regression task</div>
-  <h2>Part 4. Tuning and regularizing each model</h2>
-  {{TEXT_P4}}
-  <div class="panel">
-    <div class="panel-head"><h3>Tuning panel</h3><button class="restore" id="rt_reset">Restore defaults</button></div>
-    <div class="controls">
-      <label>Model <select id="rt_model"><option value="poly">Optimal polynomial</option><option value="spline">Spline</option><option value="lin">Multivariate, linear</option><option value="knn">Multivariate, kNN</option></select></label>
-      <span id="rt_pen_wrap"><label><input type="radio" name="rt_pen" value="ridge" checked> Ridge</label> <label><input type="radio" name="rt_pen" value="lasso"> Lasso</label></span>
-      <label><span id="rt_slider_label">λ</span> <input type="range" id="rt_slider" min="0" max="40" value="0"> <b id="rt_slider_v"></b></label>
-    </div>
-    <div id="rt_status" class="status" aria-live="polite"></div>
-    <div id="rt_note" class="small"></div>
-    <div class="grid2"><div id="rt_err"></div><div id="rt_path"></div></div>
-    <div class="grid2"><div id="rt_fit"></div><div id="rt_map"></div></div>
-    <div id="rt_info" class="small"></div>
+<h3 style="margin-top:34px">Searching the parameter space</h3>
+<section class="lab" aria-label="Gradient descent on the cost surface of the degree-1 model">
+  <div class="controls">
+    <div class="ctl"><span class="t">Starting guess</span>
+      <div class="params"><div class="g"><span>β<sub>0</sub></span><input type="number" id="r_gd_b0" value="30" step="1"></div><div class="g"><span>β<sub>1</sub></span><input type="number" id="r_gd_b1" value="-3" step="1"></div></div></div>
+    <div class="ctl"><label class="t" for="r_gd_eta">Learning rate <span class="math">η</span></label><div class="lamrow"><input type="range" id="r_gd_eta" min="0.01" max="1.1" step="0.01" value="0.1"><b id="r_gd_eta_v" style="min-width:3ch">0.10</b></div>
+      <div class="hint">Above 1 the steps overshoot the valley.</div></div>
+    <div class="ctl"><label class="t" for="r_gd_steps">Steps</label><input type="number" id="r_gd_steps" value="60" min="1" max="500"></div>
+    <div class="ctl"><label class="t" for="r_ps_pair">Optimal polynomial: coefficients on the axes</label><select id="r_ps_pair"></select>
+      <div class="hint">Also sets the pair shown with the ridge circle and lasso diamond in Part 4.</div></div>
+    <div class="restore"><button class="b link" type="button" id="r_ps_reset">Restore defaults</button></div>
   </div>
-  <div class="panel"><h3>Summary: did tuning or regularization help?</h3><p class="note">Each row is tuned by cross-validation on the training partition, with the same folds as Part 3. "Before" is the Part 3 model; "after" is the model re-estimated on the whole training partition at the tuned value.</p><div id="rt_summary"></div><div id="rt_rank" class="small"></div></div>
+  <div class="stage">
+    <div class="panel">
+      <h3>Level curves of <span class="math">C(β)</span> for the degree-1 model <span class="math">ŷ = β<sub>0</sub> + β<sub>1</sub>z</span></h3>
+      <div class="two"><div id="r_ps_map"></div><div><div id="r_ps_trace"></div><p class="cap" id="r_ps_info"></p></div></div>
+      <p class="cap">z is physical inactivity standardized with training statistics, and the cost is the mean squared error on the training partition. The black dot is the least-squares solution; the red path is gradient descent from the starting guess, each step moving against the gradient of <span class="math">C(β)</span> scaled by <span class="math">η</span>.</p>
+    </div>
+    <div class="panel"><h3>The optimal polynomial's parameter space</h3><div id="r_ps_poly"></div><p class="cap">The optimal polynomial has more than two coefficients, so the map is drawn over two of them while every other coefficient is held at its least-squares estimate.</p></div>
+  </div>
 </section>
 
-<!-- ================= PART 5 ================= -->
-<section class="part" id="p5">
-  <div class="task-tag">Classification task</div>
-  <h2>Part 5. The prescriber data and its descriptive features</h2>
-  {{TEXT_P5}}
+<!-- =================================================================== PART 4 -->
+<h2 id="p4"><span class="partno">Part 4 · Regression</span>Tuning and regularizing each model</h2>
+{{TEXT_P4}}
+<section class="lab" id="lab-rt" aria-label="Tune and regularize the regression candidates">
+  <div class="controls">
+    <div class="ctl"><span class="t">Model</span>
+      <div class="seg wrap2" role="group" aria-label="Model" id="rt_model"><button type="button" data-v="poly" aria-pressed="true">Optimal polynomial</button><button type="button" data-v="spline">Spline</button><button type="button" data-v="lin">Multivariate, linear</button><button type="button" data-v="knn">Multivariate, kNN</button></div></div>
+    <div class="ctl" id="rt_pen_wrap"><span class="t">Penalty</span>
+      <div class="seg" role="group" aria-label="Penalty" id="rt_pen"><button type="button" data-v="ridge" aria-pressed="true">Ridge</button><button type="button" data-v="lasso">Lasso</button></div>
+      <div class="hint">Ridge adds <span class="math">λΣβ<sub>j</sub><sup>2</sup></span> to <span class="math">C(β)</span>; lasso adds <span class="math">λΣ|β<sub>j</sub>|</span>. The intercept is never penalized.</div></div>
+    <div class="ctl"><label class="t" for="rt_slider"><span id="rt_slider_label">λ</span></label><input type="range" id="rt_slider" min="0" max="40" value="0">
+      <div class="lamread">Current: <b id="rt_slider_v"></b></div></div>
+    <div class="restore"><button class="b link" type="button" id="rt_reset">Restore defaults</button></div>
+    <div class="statusline" id="rt_status" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="panel"><p class="cap" id="rt_note" style="margin:0"></p>
+      <div class="two"><div id="rt_err"></div><div id="rt_path"></div></div>
+      <div class="two"><div id="rt_fit"></div><div id="rt_map"></div></div>
+      <p class="cap" id="rt_info"></p></div>
+    <div class="panel"><h3>Summary: did tuning or regularization help?</h3><p class="cap" style="margin:0 0 4px">Each row is tuned by cross-validation on the training partition with the same folds as Part 3. Before is the Part 3 model; after is the model re-estimated on the whole training partition at the tuned value.</p><div class="cmp-wrap" id="rt_summary"></div><p class="cap" id="rt_rank"></p></div>
+  </div>
+</section>
+
+<!-- =================================================================== PART 5 -->
+<h2 id="p5"><span class="partno">Part 5 · Classification</span>The prescriber data and its descriptive features</h2>
+{{TEXT_P5}}
+<div class="two" style="margin-top:18px">
   <div class="panel"><h3>Data card</h3><div id="c_card"></div></div>
   <div class="panel"><h3>Variables</h3><div id="c_vars"></div></div>
-  <div class="panel"><h3>Class balance</h3><div class="grid2"><div id="c_bal_plot"></div><div id="c_bal"></div></div></div>
-  <div class="panel">
-    <div class="panel-head"><h3>Distribution explorer</h3><button class="restore" id="c_dist_reset">Restore defaults</button></div>
-    <div class="grid3">
-      <div class="controls col"><label for="c_dist_var">Variable</label><select id="c_dist_var"></select>
-        <label for="c_dist_bins">Bins <span id="c_dist_bins_v"></span></label><input type="range" id="c_dist_bins" min="10" max="60" step="5" value="30">
-        <label><input type="checkbox" id="c_dist_split"> Split by class (overlaid)</label></div>
-      <div><div id="c_dist_plot"></div><div id="c_dist_stats"></div></div>
-    </div>
+</div>
+<div class="panel" style="margin-top:16px"><h3>Class balance</h3><div class="two"><div id="c_bal_plot"></div><div id="c_bal"></div></div></div>
+<section class="lab" aria-label="Distribution explorer for the prescriber data">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="c_dist_var">Variable</label><select id="c_dist_var"></select></div>
+    <div class="ctl"><label class="t" for="c_dist_bins">Bins</label><div class="lamrow"><input type="range" id="c_dist_bins" min="10" max="60" step="5" value="30"><b id="c_dist_bins_v" style="min-width:2ch"></b></div></div>
+    <div class="ctl"><label class="check"><input type="checkbox" id="c_dist_split"> <span>Split by class (overlaid)</span></label></div>
+    <div class="restore"><button class="b link" type="button" id="c_dist_reset">Restore defaults</button></div>
   </div>
-  <div class="panel"><h3>Correlation matrix</h3><div id="c_corr"></div></div>
-  <div class="panel">
-    <div class="panel-head"><h3>Two inputs, colored by class</h3><button class="restore" id="c_sc_reset">Restore defaults</button></div>
-    <div class="controls"><label>Horizontal <select id="c_sc_x"></select></label><label>Vertical <select id="c_sc_y"></select></label></div>
-    <div id="c_sc_plot"></div>
+  <div class="stage"><div class="panel"><h3>Distribution</h3><div id="c_dist_plot"></div><div id="c_dist_stats"></div></div></div>
+</section>
+<section class="lab" aria-label="Correlation matrix and two inputs colored by class">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="c_sc_x">Horizontal axis</label><select id="c_sc_x"></select></div>
+    <div class="ctl"><label class="t" for="c_sc_y">Vertical axis</label><select id="c_sc_y"></select></div>
+    <div class="restore"><button class="b link" type="button" id="c_sc_reset">Restore defaults</button></div>
+  </div>
+  <div class="stage">
+    <div class="panel"><h3>Two inputs, colored by class</h3><div id="c_sc_plot"></div></div>
+    <div class="panel"><h3>Correlation matrix</h3><div id="c_corr"></div></div>
   </div>
 </section>
 
-<!-- ================= PART 6 ================= -->
-<section class="part" id="p6">
-  <div class="task-tag">Classification task</div>
-  <h2>Part 6. The model candidates</h2>
-  {{TEXT_P6}}
-  <div class="panel"><h3>Candidates</h3><div id="c_cands"></div></div>
-  <div class="panel"><h3>Logit and probit activation functions</h3><p class="note">Both models pass the same signal s = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + … + β<sub>9</sub>x<sub>9</sub> through an S-shaped function that maps it into a probability between 0 and 1.</p><div id="c_act"></div></div>
+<!-- =================================================================== PART 6 -->
+<h2 id="p6"><span class="partno">Part 6 · Classification</span>The model candidates</h2>
+{{TEXT_P6}}
+<div class="panel" style="margin-top:18px"><h3>Candidates</h3><div class="cmp-wrap" id="c_cands"></div></div>
+<div class="panel" style="margin-top:16px"><h3>Logit and probit activation functions</h3><p class="cap" style="margin:0 0 6px">Both pass the same signal <span class="math">s = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + … + β<sub>9</sub>x<sub>9</sub></span> through an S-shaped function that maps it into a probability between 0 and 1.</p><div id="c_act"></div></div>
+
+<!-- =================================================================== PART 7 -->
+<h2 id="p7"><span class="partno">Part 7 · Classification</span>Partitioning, cross-validation and the benchmark</h2>
+{{TEXT_P7}}
+<section class="lab" id="lab-c" aria-label="Partition, cross-validate and benchmark the classification candidates">
+  <div class="controls">
+    <div class="ctl"><span class="t">Training fraction</span>
+      <div class="seg" role="group" aria-label="Training fraction" id="c_share"><button type="button" data-v="0.5">50%</button><button type="button" data-v="0.6">60%</button><button type="button" data-v="0.7" aria-pressed="true">70%</button><button type="button" data-v="0.8">80%</button><button type="button" data-v="0.9">90%</button></div></div>
+    <div class="ctl"><span class="t">Folds <span class="math">K</span></span>
+      <div class="seg" role="group" aria-label="Number of folds" id="c_K"><button type="button" data-v="3">3</button><button type="button" data-v="5" aria-pressed="true">5</button><button type="button" data-v="10">10</button><button type="button" data-v="n">n (LOO)</button></div></div>
+    <div class="ctl"><label class="t" for="c_seed">Random seed</label>
+      <div class="seedbox"><input type="number" id="c_seed" value="381" min="0" step="1"><label class="check"><input type="checkbox" id="c_lock"> Lock seed</label></div></div>
+    <div class="btns"><button class="b primary" type="button" id="c_repart">Re-partition data</button></div>
+    <div class="ctl"><label class="t" for="c_k">kNN neighbors <span class="math">k</span></label><select id="c_k"></select></div>
+    <div class="ctl"><label class="t" for="c_thr">Threshold</label><div class="lamrow"><input type="range" id="c_thr" min="0.05" max="0.95" step="0.01" value="0.5"><b id="c_thr_v" style="min-width:3ch">0.50</b></div>
+      <div class="hint">Moves the confusion matrix, the dots on the ROC curves and the decision boundaries. The benchmark table always uses 0.50.</div></div>
+    <div class="btns"><button class="b secondary" type="button" id="c_dl_part" style="grid-column:1 / -1">Partition (CSV)</button></div>
+    <div class="restore"><button class="b link" type="button" id="c_reset">Restore defaults</button></div>
+    <div class="statusline" id="c_status" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="panel">
+      <h3>The partition</h3>
+      <div id="c_part_plot"></div>
+      <div class="status">
+        <div class="stat"><div class="k">training / holdout</div><div class="v" id="c_st_counts">–</div></div>
+        <div class="stat"><div class="k">selected on cross-validated accuracy</div><div class="v acc" id="c_st_sel">–</div></div>
+        <div class="stat"><div class="k">holdout accuracy, selected model</div><div class="v truth" id="c_st_acc">–</div></div>
+        <div class="stat"><div class="k">holdout AUC, selected model</div><div class="v truth" id="c_st_auc">–</div></div>
+      </div>
+      <p class="cap" id="c_counts"></p>
+    </div>
+    <div class="panel"><h3>Benchmark table</h3><div class="cmp-wrap" id="c_bench"></div><p class="cap" id="c_bench_note"></p></div>
+    <div class="two"><div class="panel"><h3>Accuracy by model</h3><div id="c_bars_acc"></div></div><div class="panel"><h3>AUC by model</h3><div id="c_bars_auc"></div></div></div>
+    <div class="panel">
+      <h3>Holdout diagnostics at the current threshold</h3>
+      <div class="ctl" style="max-width:520px"><div class="seg" role="group" aria-label="Model for the confusion matrix" id="c_cm_model"><button type="button" data-v="lpm">M1 LPM</button><button type="button" data-v="logit" aria-pressed="true">M2 Logit</button><button type="button" data-v="probit">M3 Probit</button><button type="button" data-v="knn">M4 kNN</button></div></div>
+      <div class="two"><div><div id="c_cm"></div><div id="c_cm_stats"></div><p class="cap" id="c_lpm_range"></p></div><div id="c_roc"></div></div>
+      <div class="restore"><button class="b link" type="button" id="c_diag_reset">Restore defaults</button></div>
+    </div>
+    <div class="panel">
+      <h3>Decision boundaries on two inputs</h3>
+      <div class="params" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:720px">
+        <div class="g"><span>Horizontal</span><select id="c_db_x"></select></div>
+        <div class="g"><span>Vertical</span><select id="c_db_y"></select></div>
+        <div class="g"><span>Shade regions of</span><select id="c_db_shade"><option value="lpm">M1 LPM</option><option value="logit" selected>M2 Logit</option><option value="probit">M3 Probit</option><option value="knn">M4 kNN</option></select></div>
+      </div>
+      <div class="checks" id="c_db_boxes" style="flex-direction:row;flex-wrap:wrap;gap:4px 16px;margin:10px 0 4px"></div>
+      <div id="c_db_plot"></div>
+      <p class="cap">Shading shows where the chosen model predicts Lilly-led (red) or Novo-led (blue); each line is a model's boundary at the current threshold. Every other input is held at its training mean and specialty at primary care. Points are holdout prescribers.</p>
+      <div class="restore"><button class="b link" type="button" id="c_db_reset">Restore defaults</button></div>
+    </div>
+    <div class="panel"><h3>Estimated coefficients, M1 to M3</h3><p class="cap" style="margin:0 0 4px">Coefficients multiply standardized inputs. Logit and probit are estimated by iterating to convergence.</p><div class="cmp-wrap" id="c_coefs"></div></div>
+  </div>
 </section>
 
-<!-- ================= PART 7 ================= -->
-<section class="part" id="p7">
-  <div class="task-tag">Classification task</div>
-  <h2>Part 7. Partitioning, cross-validation and the benchmark</h2>
-  {{TEXT_P7}}
-  <div class="panel">
-    <div class="panel-head"><h3>Partition and settings</h3><button class="restore" id="c_reset">Restore defaults</button></div>
-    <div class="controls">
-      <label>Seed <input type="number" id="c_seed" value="381" min="0" step="1"></label>
-      <label><input type="checkbox" id="c_lock"> Lock seed</label>
-      <button class="btn" id="c_repart">Re-partition data</button>
-      <label>Training share <input type="range" id="c_share" min="0.5" max="0.9" step="0.05" value="0.7"> <span id="c_share_v">70%</span></label>
-      <label>K <select id="c_K"><option>3</option><option selected>5</option><option>10</option><option value="n">n (leave-one-out)</option></select></label>
-      <label>kNN k <select id="c_k"></select></label>
-      <button class="btn secondary" id="c_dl_part">Download partition (CSV)</button>
-    </div>
-    <div id="c_status" class="status" aria-live="polite"></div>
-    <div id="c_counts" class="small"></div>
+<!-- =================================================================== PART 8 -->
+<h2 id="p8"><span class="partno">Part 8 · Classification</span>Tuning and regularizing each model</h2>
+{{TEXT_P8}}
+<section class="lab" id="lab-ct" aria-label="Tune and regularize the classification candidates">
+  <div class="controls">
+    <div class="ctl"><span class="t">Model</span>
+      <div class="seg wrap2" role="group" aria-label="Model" id="ct_model"><button type="button" data-v="lpm">M1 Linear probability model</button><button type="button" data-v="logit" aria-pressed="true">M2 Logit</button><button type="button" data-v="probit">M3 Probit</button><button type="button" data-v="knn">M4 kNN</button></div></div>
+    <div class="ctl" id="ct_pen_wrap"><span class="t">Penalty</span>
+      <div class="seg" role="group" aria-label="Penalty" id="ct_pen"><button type="button" data-v="ridge" aria-pressed="true">Ridge</button><button type="button" data-v="lasso">Lasso</button></div></div>
+    <div class="ctl"><label class="t" for="ct_slider"><span id="ct_slider_label">λ</span></label><input type="range" id="ct_slider" min="0" max="40" value="0">
+      <div class="lamread">Current: <b id="ct_slider_v"></b></div></div>
+    <div class="restore"><button class="b link" type="button" id="ct_reset">Restore defaults</button></div>
+    <div class="statusline" id="ct_status" aria-live="polite"></div>
   </div>
-  <div class="panel"><h3>The partition</h3><p class="note">Training prescribers are blue dots and holdout prescribers are red triangles, plotted on the two inputs chosen in the decision-boundary panel below.</p><div id="c_part_plot"></div></div>
-  <div class="panel"><h3>Benchmark table</h3><p class="note">Accuracy uses the 50% threshold. The highlighted row has the highest cross-validated accuracy. The majority-class benchmark (predict Novo-led for everyone) is shown for comparison.</p><div id="c_bench"></div><div id="c_bench_note" class="small"></div></div>
-  <div class="grid2"><div class="panel"><h3>Accuracy by model</h3><div id="c_bars_acc"></div></div><div class="panel"><h3>AUC by model</h3><div id="c_bars_auc"></div></div></div>
-  <div class="panel">
-    <div class="panel-head"><h3>Holdout diagnostics: confusion matrix and ROC curves</h3><button class="restore" id="c_diag_reset">Restore defaults</button></div>
-    <div class="controls">
-      <label>Model <select id="c_cm_model"><option value="lpm">M1 LPM</option><option value="logit" selected>M2 Logit</option><option value="probit">M3 Probit</option><option value="knn">M4 kNN</option></select></label>
-      <label>Threshold <input type="range" id="c_thr" min="0.05" max="0.95" step="0.01" value="0.5"> <b id="c_thr_v">0.50</b></label>
-    </div>
-    <div class="grid2"><div><div id="c_cm"></div><div id="c_cm_stats"></div><div id="c_lpm_range" class="small"></div></div><div id="c_roc"></div></div>
+  <div class="stage">
+    <div class="panel"><p class="cap" id="ct_note" style="margin:0"></p><div class="two"><div id="ct_err"></div><div id="ct_path"></div></div><p class="cap" id="ct_info"></p></div>
+    <div class="panel"><h3>Summary: did tuning or regularization help?</h3><div class="cmp-wrap" id="ct_summary"></div><p class="cap" id="ct_rank"></p></div>
   </div>
-  <div class="panel">
-    <div class="panel-head"><h3>Decision boundaries on two inputs</h3><button class="restore" id="c_db_reset">Restore defaults</button></div>
-    <p class="note">The shaded regions show where the selected model predicts Lilly-led (red) or Novo-led (blue), and each line is a model's boundary at the current threshold. Every other input is held at its training mean, and specialty at primary care. Points are holdout prescribers.</p>
-    <div class="controls">
-      <label>Horizontal <select id="c_db_x"></select></label><label>Vertical <select id="c_db_y"></select></label>
-      <label>Shade <select id="c_db_shade"><option value="lpm">M1 LPM</option><option value="logit" selected>M2 Logit</option><option value="probit">M3 Probit</option><option value="knn">M4 kNN</option></select></label>
-      <span id="c_db_boxes"></span>
-    </div>
-    <div id="c_db_plot"></div>
-  </div>
-  <div class="panel"><h3>Estimated coefficients (M1 to M3)</h3><p class="note">Coefficients multiply standardized inputs. Logit and probit are estimated by iterating to convergence; the iteration counts are shown.</p><div id="c_coefs"></div></div>
 </section>
 
-<!-- ================= PART 8 ================= -->
-<section class="part" id="p8">
-  <div class="task-tag">Classification task</div>
-  <h2>Part 8. Tuning and regularizing each model</h2>
-  {{TEXT_P8}}
-  <div class="panel">
-    <div class="panel-head"><h3>Tuning panel</h3><button class="restore" id="ct_reset">Restore defaults</button></div>
-    <div class="controls">
-      <label>Model <select id="ct_model"><option value="lpm">M1 LPM</option><option value="logit" selected>M2 Logit</option><option value="probit">M3 Probit</option><option value="knn">M4 kNN</option></select></label>
-      <span id="ct_pen_wrap"><label><input type="radio" name="ct_pen" value="ridge" checked> Ridge</label> <label><input type="radio" name="ct_pen" value="lasso"> Lasso</label></span>
-      <label><span id="ct_slider_label">λ</span> <input type="range" id="ct_slider" min="0" max="40" value="0"> <b id="ct_slider_v"></b></label>
-    </div>
-    <div id="ct_status" class="status" aria-live="polite"></div>
-    <div id="ct_note" class="small"></div>
-    <div class="grid2"><div id="ct_err"></div><div id="ct_path"></div></div>
-    <div id="ct_info" class="small"></div>
-  </div>
-  <div class="panel"><h3>Summary: did tuning or regularization help?</h3><div id="ct_summary"></div><div id="ct_rank" class="small"></div></div>
-</section>
+<!-- =================================================================== PART 9 -->
+<h2 id="p9"><span class="partno">Part 9</span>What the two tasks shared, what differed, and what I recommend</h2>
+{{TEXT_P9}}
 
-<!-- ================= PART 9 ================= -->
-<section class="part" id="p9">
-  <h2>Part 9. What the two tasks had in common, what differed, and what I recommend</h2>
-  {{TEXT_P9}}
-</section>
-
-<section class="part" id="scripts">
-  <h2>Replication scripts</h2>
-  <p class="small">These scripts load the cleaned data and the partition this page exports, and reproduce every coefficient and error at the default settings. Each prints a table comparing its values with the page's.</p>
-  <details class="script"><summary>R script (replication.R)</summary><pre>{{R_SCRIPT}}</pre></details>
-  <details class="script"><summary>Python script (replication.py)</summary><pre>{{PY_SCRIPT}}</pre></details>
-</section>
+<!-- =================================================================== SCRIPTS -->
+<h2 id="scripts">Replicate this activity in your own IDE</h2>
+<p>The two scripts load the cleaned data and the partition this page exports, and reproduce every coefficient and error at the default settings. Each prints a table comparing its own values with the page's and flags any difference beyond three significant digits.</p>
+<div class="seg code-seg" role="group" aria-label="Choose a language"><button type="button" data-lang="r" aria-pressed="true">R</button><button type="button" data-lang="py" aria-pressed="false">Python</button></div>
+<div class="codewrap" id="code-r"><div class="codebar"><span>replication.R <em>base R only</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div><pre><code id="src-r">{{R_SCRIPT}}</code></pre></div>
+<div class="codewrap" id="code-py" hidden><div class="codebar"><span>replication.py <em>needs numpy, pandas and scipy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div><pre><code id="src-py">{{PY_SCRIPT}}</code></pre></div>
 </main>
-<footer>Data: CDC PLACES 2025 release; CMS Medicare Part D Prescribers 2023 and 2024. All models are estimated in the browser.</footer>
+<footer>Data: CDC PLACES 2025 release; CMS Medicare Part D Prescribers, 2023 and 2024. Every model is estimated in the browser.</footer>
 <script>
 var DATA_REG = {{DATA_REG}};
 var DATA_CLS = {{DATA_CLS}};

@@ -23,7 +23,7 @@ var R = (function () {
       ["One row is", "One U.S. county"],
       ["Cleaning", "All 120 Kentucky and 67 Pennsylvania counties were dropped because this release has no estimates for them. Values are age-adjusted percentages."],
       ["Caution", "These are model estimates, not direct counts, so part of the correlation between measures comes from CDC's shared model."]
-    ]);
+    ], { cls: "txt" });
     U.table("r_vars", ["Variable", "Role", "Type", "Units", "Definition"], [
       ["obesity", "<b>Output</b>", "Numeric", "% of adults", "Age-adjusted prevalence of obesity (body mass index of 30 or more)"],
       ["inactivity", "Input (key input)", "Numeric", "% of adults", "No leisure-time physical activity in the past month"],
@@ -32,7 +32,7 @@ var R = (function () {
       ["binge_drinking", "Input", "Numeric", "% of adults", "Binge drinking in the past 30 days"],
       ["uninsured", "Input", "Numeric", "% of adults 18 to 64", "No current health insurance"],
       ["region", "Input", "Categorical (4 levels)", "", "Census region of the county's state: Midwest, Northeast, South, West. Enters models as 3 indicator variables, with South as the baseline."]
-    ]);
+    ], { cls: "txt" });
     var sel = $("r_dist_var");
     NUMS.concat(["region"]).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = LAB[k]; sel.appendChild(o); });
     sel.value = "obesity";
@@ -71,7 +71,7 @@ var R = (function () {
     var M = NUMS.map(function (a) { return NUMS.map(function (b) { return E.corr(col(a), col(b)); }); });
     var key = "inactivity", best = 0;
     INPUTS.forEach(function (k, i) { if (Math.abs(M[0][i + 1]) > best) { best = Math.abs(M[0][i + 1]); key = k; } });
-    var h = "<table class='tbl corr'><thead><tr><th></th>" + NUMS.map(function (k) { return "<th>" + SHORT[k] + "</th>"; }).join("") + "</tr></thead><tbody>";
+    var h = "<table class='cmp corr'><thead><tr><th></th>" + NUMS.map(function (k) { return "<th>" + SHORT[k] + "</th>"; }).join("") + "</tr></thead><tbody>";
     NUMS.forEach(function (a, i) {
       h += "<tr><th>" + SHORT[a] + "</th>";
       NUMS.forEach(function (b, j) {
@@ -115,7 +115,7 @@ var R = (function () {
       "Counties with similar profiles may share obesity rates in ways one equation cannot capture, such as different slopes by region. kNN makes no assumption about the shape of the relationship."
     ];
     var rowsT = eqs.map(function (e, i) { return e.concat([why[i]]); });
-    U.table("r_cands", ["Segment", "Candidate", "Equation or decision rule (z = physical inactivity, standardized with training statistics)", "Parameters", "Why it is a candidate"], rowsT);
+    U.table("r_cands", ["Segment", "Candidate", "Equation or decision rule (z = physical inactivity, standardized with training statistics)", "Parameters", "Why it is a candidate"], rowsT, { cls: "txt" });
     $("r_sd_knots").oninput = drawSplineDemo; $("r_sd_poly").onchange = drawSplineDemo;
     $("r_sd_reset").onclick = function () { $("r_sd_knots").value = 3; $("r_sd_poly").checked = true; drawSplineDemo(); };
     drawSplineDemo();
@@ -138,12 +138,12 @@ var R = (function () {
 
   // ---------------- Part 3 ----------------
   function readControls() {
-    S.seed = Math.max(0, Math.floor(+$("r_seed").value || 0)); S.share = +$("r_share").value; S.K = $("r_K").value;
+    S.seed = Math.max(0, Math.floor(+$("r_seed").value || 0)); S.share = +U.segGet("r_share"); S.K = U.segGet("r_K");
     S.knots = +$("r_knots").value; S.kReg = +$("r_k").value;
   }
   function writeControls() {
-    $("r_seed").value = S.seed; $("r_share").value = S.share; $("r_K").value = S.K; $("r_knots").value = S.knots; $("r_k").value = S.kReg;
-    $("r_share_v").textContent = Math.round(S.share * 100) + "%"; $("r_knots_v").textContent = S.knots;
+    $("r_seed").value = S.seed; U.segSet("r_share", S.share); U.segSet("r_K", S.K); $("r_knots").value = S.knots; $("r_k").value = S.kReg;
+    $("r_knots_v").textContent = S.knots;
   }
   function Knum() { return S.K === "n" ? N : +S.K; }
   function cfg() { return { knots: S.knots, kReg: S.kReg, kCls: 15 }; }
@@ -166,13 +166,12 @@ var R = (function () {
     var ks = $("r_k"); T.KNN_REG_GRID.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k; ks.appendChild(o); });
     writeControls();
     var boxes = $("r_curve_boxes"), ids = [["poly1", "Degree 1", C.poly[0]], ["poly2", "Degree 2", C.poly[1]], ["poly3", "Degree 3", C.poly[2]], ["poly4", "Degree 4", C.poly[3]], ["spline", "Spline (knots marked)", C.spline]];
-    ids.forEach(function (d) { var l = document.createElement("label"); l.innerHTML = "<input type='checkbox' id='r_cb_" + d[0] + "'" + (d[0] === "poly3" || d[0] === "spline" ? " checked" : "") + "> <span class='sw' style='background:" + d[2] + "'></span>" + d[1]; boxes.appendChild(l); });
+    ids.forEach(function (d) { var l = document.createElement("label"); l.innerHTML = "<input type='checkbox' id='r_cb_" + d[0] + "'" + (d[0] === "poly3" || d[0] === "spline" ? " checked" : "") + "> <i class='sw' style='background:" + d[2] + "'></i>" + d[1]; boxes.appendChild(l); });
     ids.forEach(function (d) { $("r_cb_" + d[0]).onchange = drawPartPlot; });
     $("r_repart").onclick = function () { if (!$("r_lock").checked) { S.seed = Math.floor(Math.random() * 100000); } else readControls(); writeControls(); recompute(); };
     $("r_seed").onchange = function () { readControls(); writeControls(); recompute(); };
-    $("r_share").oninput = function () { $("r_share_v").textContent = Math.round(+$("r_share").value * 100) + "%"; };
-    $("r_share").onchange = function () { readControls(); writeControls(); recompute(); };
-    $("r_K").onchange = function () { readControls(); recompute(); };
+    U.segOn("r_share", function () { readControls(); writeControls(); recompute(); });
+    U.segOn("r_K", function () { readControls(); recompute(); });
     $("r_knots").oninput = function () { $("r_knots_v").textContent = $("r_knots").value; };
     $("r_knots").onchange = function () { readControls(); recompute(); };
     $("r_k").onchange = function () { readControls(); recompute(); };
@@ -191,8 +190,12 @@ var R = (function () {
     $("r_ps_pair").onchange = function () { drawPolyMap(); drawPart4(); };
   }
   function drawPart3() {
-    $("r_counts").innerHTML = "Training rows: <b>" + part.train.length + "</b> · Holdout rows: <b>" + part.hold.length + "</b> · Total: " +
-      (part.train.length + part.hold.length) + " of " + N + " · Folds K = " + part.K + " · Seed " + S.seed;
+    $("r_counts").innerHTML = (part.train.length + part.hold.length) + " of " + N + " counties partitioned · folds K = " + part.K + " · seed " + S.seed + ".";
+    $("r_st_counts").textContent = part.train.length + " / " + part.hold.length;
+    $("r_st_opt").textContent = "degree " + bench.optDeg;
+    var selLab = { poly1: "Degree 1", poly2: "Degree 2", poly3: "Degree 3", poly4: "Degree 4", spline: "Spline", lin: "Linear MV", knn: "kNN" };
+    $("r_st_sel").textContent = selLab[bench.selected];
+    $("r_st_eout").textContent = U.fmt(bench[bench.selected].hold, 3);
     drawPartPlot(); drawBench(); drawDegPlot(); drawBars(); drawPva("r_pva_lin", bench.lin, C.lin); drawPva("r_pva_knn", bench.knn, C.knn); drawCoefs();
     fillPairs(); drawParamSpace(); drawPolyMap();
   }
@@ -216,9 +219,9 @@ var R = (function () {
     var hl = [ORDER.indexOf(bench.selected)];
     var rowsT = ORDER.map(function (id) {
       var r = bench[id], lab = r.model.label + (id === "poly" + bench.optDeg ? " <span class='note'>(optimal degree)</span>" : "");
-      return [lab, r.model.params, "<span class='num'>" + U.fmt(r.ins, 4) + "</span>", "<span class='num'>" + U.fmt(r.cv, 4) + "</span>", "<span class='num'>" + U.fmt(r.hold, 4) + "</span>"];
+      return [lab, r.model.params, U.fmt(r.ins, 4), U.fmt(r.cv, 4), U.fmt(r.hold, 4)];
     });
-    U.table("r_bench", ["Candidate", "Parameters", "Expected in-sample error (RMSE)", "Cross-validated error (RMSE)", "Holdout error (RMSE)"], rowsT, { highlight: hl });
+    U.table("r_bench", ["Candidate", "Parameters", "Expected in-sample error, E<sub>in</sub>", "Cross-validated error", "Holdout error, E<sub>out</sub>"], rowsT, { highlight: hl });
     var op = bench["poly" + bench.optDeg], sp = bench.spline;
     $("r_bench_note").innerHTML = "Optimal polynomial: <b>degree " + bench.optDeg + "</b> (cross-validated RMSE " + U.fmt(op.cv, 4) + "). Spline vs optimal polynomial (cross-validated): " +
       U.fmt(sp.cv, 4) + " vs " + U.fmt(op.cv, 4) + ". Linear multivariate vs optimal polynomial: " + U.fmt(bench.lin.cv, 4) + " vs " + U.fmt(op.cv, 4) + ". kNN vs linear multivariate: " +
@@ -261,7 +264,7 @@ var R = (function () {
     var h = "";
     ["poly1", "poly2", "poly3", "poly4", "spline", "lin"].forEach(function (id) {
       var f = bench[id].fitted.fit, names = featNames(id);
-      h += "<p class='small' style='margin:8px 0 2px'><b>" + bench[id].model.label + "</b></p><table class='tbl'><tr><th>Intercept β<sub>0</sub></th>" + names.map(function (n, j) { return "<th>β<sub>" + (j + 1) + "</sub> (" + n + ")</th>"; }).join("") + "</tr><tr><td class='num'>" +
+      h += "<p class='small' style='margin:8px 0 2px'><b>" + bench[id].model.label + "</b></p><table class='cmp' style='width:auto;min-width:min(100%,520px)'><tr><th>Intercept β<sub>0</sub></th>" + names.map(function (n, j) { return "<th>β<sub>" + (j + 1) + "</sub> (" + n + ")</th>"; }).join("") + "</tr><tr><td class='num'>" +
         U.fmt(f.b0, 4) + "</td>" + f.b.map(function (b) { return "<td class='num'>" + U.fmt(b, 4) + "</td>"; }).join("") + "</tr></table>";
     });
     var kn = bench.spline.fitted.tr.knotsRaw;
@@ -358,10 +361,10 @@ var R = (function () {
     tune.benchTune = partTune === part ? bench : T.regBenchmark(rows, partTune, cfg());
   }
   function part4() {
-    $("rt_model").onchange = function () { TS.model = $("rt_model").value; TS.idx = null; drawPart4(); };
-    [].forEach.call(document.getElementsByName("rt_pen"), function (r) { r.onchange = function () { TS.pen = r.value; TS.idx = null; drawPart4(); }; });
+    U.segOn("rt_model", function (v) { TS.model = v; TS.idx = null; drawPart4(); });
+    U.segOn("rt_pen", function (v) { TS.pen = v; TS.idx = null; drawPart4(); });
     $("rt_slider").oninput = function () { TS.idx = +$("rt_slider").value; drawPart4(); };
-    $("rt_reset").onclick = function () { TS = { model: "poly", pen: "ridge", idx: null }; $("rt_model").value = "poly"; document.getElementsByName("rt_pen")[0].checked = true; drawPart4(); };
+    $("rt_reset").onclick = function () { TS = { model: "poly", pen: "ridge", idx: null }; U.segSet("rt_model", "poly"); U.segSet("rt_pen", "ridge"); drawPart4(); };
   }
   function lamX(l) { return l === 0 ? 1e-5 : l; }
   var LXF = function (v) { return v <= 1.0001e-5 ? "0" : "1e" + Math.round(Math.log10(v)); };

@@ -2,9 +2,9 @@
 var U = (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var COL = { train: "#2563eb", hold: "#dc2626", cv: "#dc2626", ins: "#2563eb", holdErr: "#7c3aed",
-    poly: ["#0ea5e9", "#0284c7", "#1d4ed8", "#312e81"], spline: "#c026d3", lin: "#059669", knn: "#ea580c",
-    lpm: "#0891b2", logit: "#2563eb", probit: "#9333ea", knnC: "#ea580c", c0: "#2563eb", c1: "#dc2626", grid: "#e5e7eb", axis: "#6b7280" };
+  var COL = { train: "#1E3A8A", hold: "#C8372D", cv: "#C8372D", ins: "#1E3A8A", holdErr: "#6D28D9",
+    poly: ["#0E7C7B", "#6D28D9", "#B45309", "#2E7D32"], spline: "#BE185D", lin: "#2E7D32", knn: "#B45309",
+    lpm: "#0E7C7B", logit: "#6D28D9", probit: "#B45309", knnC: "#BE185D", c0: "#1E3A8A", c1: "#C8372D", grid: "#EAEEEC", axis: "#D9DFDD" };
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -69,7 +69,7 @@ var U = (function () {
       var t = el("text", { x: x, y: H - m.b + 16, "text-anchor": "middle", class: "tick" }, g);
       t.textContent = o.xfmt ? o.xfmt(v) : (xlog ? "1e" + Math.round(Math.log10(v)) : +v.toPrecision(6));
     });
-    el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "none", stroke: COL.axis }, g);
+    el("path", { d: "M" + m.l + " " + m.t + "V" + (H - m.b) + "H" + (W - m.r), fill: "none", stroke: COL.axis }, g);
     if (o.xlabel) { var a = el("text", { x: (m.l + W - m.r) / 2, y: H - 8, "text-anchor": "middle", class: "alabel" }, g); a.textContent = o.xlabel; }
     if (o.ylabel) { var b = el("text", { x: 14, y: (m.t + H - m.b) / 2, "text-anchor": "middle", class: "alabel", transform: "rotate(-90 14 " + (m.t + H - m.b) / 2 + ")" }, g); b.textContent = o.ylabel; }
     if (o.title) { var c = el("text", { x: m.l, y: 16, class: "ctitle" }, g); c.textContent = o.title; }
@@ -169,7 +169,7 @@ var U = (function () {
 
   function table(container, head, rows, o) {
     o = o || {};
-    var h = "<table class='tbl" + (o.cls ? " " + o.cls : "") + "'><thead><tr>" + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>";
+    var h = "<table class='cmp" + (o.cls ? " " + o.cls : "") + "'><thead><tr>" + head.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "</tr></thead><tbody>";
     rows.forEach(function (r, i) { h += "<tr" + (o.highlight && o.highlight.indexOf(i) >= 0 ? " class='hl'" : "") + ">" + r.map(function (x) { return "<td>" + x + "</td>"; }).join("") + "</tr>"; });
     h += "</tbody></table>";
     (typeof container === "string" ? $(container) : container).innerHTML = h;
@@ -179,9 +179,13 @@ var U = (function () {
     a.href = URL.createObjectURL(new Blob([text], { type: type || "text/csv" }));
     a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
+  // Segmented button groups (the course labs' "seg" control): value lives in data-v, state in aria-pressed
+  function segGet(id) { var b = $(id).querySelector("button[aria-pressed='true']"); return b ? b.getAttribute("data-v") : null; }
+  function segSet(id, v) { [].forEach.call($(id).querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === String(v))); }); }
+  function segOn(id, fn) { [].forEach.call($(id).querySelectorAll("button"), function (b) { b.addEventListener("click", function () { segSet(id, b.getAttribute("data-v")); fn(b.getAttribute("data-v")); }); }); }
   function busy(id, on) { var e = $(id); if (e) e.textContent = on ? "Computing…" : ""; }
   function later(fn) { setTimeout(fn, 20); }
 
   return { COL: COL, el: el, $: $, fmt: fmt, sig: sig, fmtLam: fmtLam, Plot: Plot, histogram: histogram, drawHist: drawHist,
-    groupedBars: groupedBars, contourPath: contourPath, table: table, download: download, extent: extent, niceTicks: niceTicks, busy: busy, later: later };
+    segGet: segGet, segSet: segSet, segOn: segOn, groupedBars: groupedBars, contourPath: contourPath, table: table, download: download, extent: extent, niceTicks: niceTicks, busy: busy, later: later };
 })();

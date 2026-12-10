@@ -16,7 +16,7 @@ for k, f in [("R_SCRIPT", "scripts/replication.R"), ("PY_SCRIPT", "scripts/repli
     rep["{{" + k + "}}"] = html.escape(open(p).read()) if os.path.exists(p) else "(script being finalized)"
 for part in ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "SPLINE"]:
     p = os.path.join(B, "texts", part + ".html")
-    rep["{{TEXT_" + part + "}}"] = open(p).read() if os.path.exists(p) else "<div class='yours placeholder'>[Explanatory text for this part: to be written by Carter.]</div>"
+    rep["{{TEXT_" + part + "}}"] = open(p).read() if os.path.exists(p) else "<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>"
 for k, v in rep.items():
     t = t.replace(k, v)
 out = os.path.join(ROOT, "index.html")

@@ -24,7 +24,7 @@ var C7 = (function () {
       ["Rows and columns", N + " prescribers (rows), drawn at random with seed 381 from 140,953 eligible prescribers; 1 output, 6 numeric inputs, 1 categorical input"],
       ["One row is", "One individual U.S. prescriber with Lilly or Novo Nordisk GLP-1 claims in both 2023 and 2024"],
       ["Output definition", "Lilly-led = 1 if the prescriber's 2024 claims for Lilly GLP-1 drugs (Mounjaro, Zepbound, Trulicity) exceed their claims for Novo Nordisk GLP-1 drugs (Ozempic, Rybelsus, Wegovy, Victoza); 0 otherwise"]
-    ]);
+    ], { cls: "txt" });
     U.table("c_vars", ["Variable", "Role", "Type", "Units", "Definition"], [
       ["lilly_led", "<b>Output</b>", "Binary (0/1)", "", "1 if Lilly GLP-1 claims exceed Novo Nordisk GLP-1 claims in 2024"],
       ["non_glp1_claims", "Input", "Numeric", "claims", "All 2024 Part D claims by the prescriber minus their GLP-1 claims"],
@@ -34,7 +34,7 @@ var C7 = (function () {
       ["dual_share", "Input", "Numeric", "share (0 to 1)", "Share of patients also enrolled in Medicaid, a low-income indicator"],
       ["lilly_share_2023", "Input", "Numeric", "share (0 to 1)", "Lilly claims as a share of the prescriber's Lilly plus Novo Nordisk GLP-1 claims in 2023, the year before the output"],
       ["specialty", "Input", "Categorical (4 levels)", "", "Primary care physician, NP or PA, Endocrinology, Other. Enters models as 3 indicator variables, with primary care as the baseline."]
-    ]);
+    ], { cls: "txt" });
     var n1 = yAll.filter(function (v) { return v === 1; }).length, n0 = N - n1;
     U.groupedBars("c_bal_plot", ["Novo-led (0)", "Lilly-led (1)"], [{ label: "Prescribers", color: C.train, values: [n0, n1] }], { w: 460, h: 260, ylabel: "Prescribers", fmt: function (v) { return String(v); } });
     U.table("c_bal", ["Class", "Count", "Share"], [["Novo-led (0)", n0, (100 * n0 / N).toFixed(1) + "%"], ["Lilly-led (1)", n1, (100 * n1 / N).toFixed(1) + "%"]]);
@@ -90,7 +90,7 @@ var C7 = (function () {
   function corrColor(r) { var a = Math.min(1, Math.abs(r)); return r >= 0 ? "rgba(220,38,38," + (0.08 + 0.7 * a) + ")" : "rgba(37,99,235," + (0.08 + 0.7 * a) + ")"; }
   function drawCorr() {
     var M = NUMS.map(function (a) { return NUMS.map(function (b) { return E.corr(col(a), col(b)); }); });
-    var h = "<table class='tbl corr'><thead><tr><th></th>" + NUMS.map(function (k) { return "<th>" + SHORT[k] + "</th>"; }).join("") + "</tr></thead><tbody>";
+    var h = "<table class='cmp corr'><thead><tr><th></th>" + NUMS.map(function (k) { return "<th>" + SHORT[k] + "</th>"; }).join("") + "</tr></thead><tbody>";
     NUMS.forEach(function (a, i) { h += "<tr><th>" + SHORT[a] + "</th>" + NUMS.map(function (b, j) { return "<td style='background:" + corrColor(M[i][j]) + "'>" + M[i][j].toFixed(3) + "</td>"; }).join("") + "</tr>"; });
     $("c_corr").innerHTML = h + "</tbody></table><p class='small'>The output is coded 0/1, so its column is a point-biserial correlation. Red cells are positive, blue negative.</p>";
   }
@@ -112,7 +112,7 @@ var C7 = (function () {
       ["M2", "Logit", "<span class='eq'>P(lilly_led = 1) = θ(s) = 1 / (1 + e<sup>−s</sup>)</span>, estimated by maximizing the likelihood (minimizing cross-entropy)", "10", "Part 5 shows the Lilly-led share climbing with the 2023 Lilly share; an S-shaped curve keeps probabilities between 0 and 1 at the extremes."],
       ["M3", "Probit", "<span class='eq'>P(lilly_led = 1) = Φ(s)</span>, where Φ is the standard normal cdf, estimated by maximum likelihood", "10", "Same reasoning as the logit with slightly thinner tails; comparing the two shows whether the choice of S-curve matters."],
       ["M4", "k-nearest neighbors", "Standardize the six numeric inputs with training statistics, keep the specialty indicators as 0/1, find the k closest training prescribers, and predict P(lilly_led = 1) as the share of them that are Lilly-led. Classify as Lilly-led when that share is at least the threshold.", "Tuning setting k = 15", "The two-input scatter in Part 5 shows overlapping classes with no clean straight boundary; kNN can follow an irregular boundary."]
-    ]);
+    ], { cls: "txt" });
     $("c_cands").innerHTML += "<p class='small'>Shared signal of M1 to M3: <span class='eq'>" + sig + "</span>. All inputs are standardized with training statistics; predicted probabilities become classes with the 50% threshold by default.</p>";
     var xs = []; for (var i = -40; i <= 40; i++) xs.push(i / 10);
     var p = U.Plot("c_act", { w: 900, h: 300, xlim: [-4, 4], ylim: [-0.02, 1.02], xlabel: "Signal s", ylabel: "Predicted probability" });
@@ -124,8 +124,8 @@ var C7 = (function () {
 
   // ---------------- Part 7 ----------------
   function Knum() { return S.K === "n" ? N : +S.K; }
-  function readControls() { S.seed = Math.max(0, Math.floor(+$("c_seed").value || 0)); S.share = +$("c_share").value; S.K = $("c_K").value; S.kCls = +$("c_k").value; }
-  function writeControls() { $("c_seed").value = S.seed; $("c_share").value = S.share; $("c_K").value = S.K; $("c_k").value = S.kCls; $("c_share_v").textContent = Math.round(S.share * 100) + "%"; }
+  function readControls() { S.seed = Math.max(0, Math.floor(+$("c_seed").value || 0)); S.share = +U.segGet("c_share"); S.K = U.segGet("c_K"); S.kCls = +$("c_k").value; }
+  function writeControls() { $("c_seed").value = S.seed; U.segSet("c_share", S.share); U.segSet("c_K", S.K); $("c_k").value = S.kCls; }
   function recompute() {
     U.busy("c_status", true); U.busy("ct_status", true); if (S.K === "n") $("c_status").textContent = "Computing leave-one-out: about 20 seconds…";
     U.later(function () {
@@ -142,9 +142,8 @@ var C7 = (function () {
     writeControls();
     $("c_repart").onclick = function () { if (!$("c_lock").checked) S.seed = Math.floor(Math.random() * 100000); else readControls(); writeControls(); recompute(); };
     $("c_seed").onchange = function () { readControls(); writeControls(); recompute(); };
-    $("c_share").oninput = function () { $("c_share_v").textContent = Math.round(+$("c_share").value * 100) + "%"; };
-    $("c_share").onchange = function () { readControls(); writeControls(); recompute(); };
-    $("c_K").onchange = function () { readControls(); recompute(); };
+    U.segOn("c_share", function () { readControls(); writeControls(); recompute(); });
+    U.segOn("c_K", function () { readControls(); recompute(); });
     $("c_k").onchange = function () { readControls(); recompute(); };
     $("c_reset").onclick = function () { S = JSON.parse(JSON.stringify(DEF)); $("c_lock").checked = false; writeControls(); recompute(); };
     $("c_dl_part").onclick = function () {
@@ -152,18 +151,22 @@ var C7 = (function () {
       for (var i = 0; i < N; i++) s += (i + 1) + "," + rows[i].npi + "," + (part.fold[i] >= 0 ? "train" : "holdout") + "," + (part.fold[i] >= 0 ? part.fold[i] + 1 : "") + "\n";
       U.download("partition_classification_seed" + S.seed + ".csv", s);
     };
-    $("c_cm_model").onchange = drawDiag; $("c_thr").oninput = function () { drawDiag(); drawBoundaries(); };
-    $("c_diag_reset").onclick = function () { $("c_cm_model").value = "logit"; $("c_thr").value = 0.5; drawDiag(); drawBoundaries(); };
+    U.segOn("c_cm_model", drawDiag); $("c_thr").oninput = function () { drawDiag(); drawBoundaries(); };
+    $("c_diag_reset").onclick = function () { U.segSet("c_cm_model", "logit"); $("c_thr").value = 0.5; drawDiag(); drawBoundaries(); };
     var dx = $("c_db_x"), dy = $("c_db_y");
     INPUTS.forEach(function (k) { [dx, dy].forEach(function (s) { var o = document.createElement("option"); o.value = k; o.textContent = LAB[k]; s.appendChild(o); }); });
     dx.value = "lilly_share_2023"; dy.value = "avg_risk";
     var bx = $("c_db_boxes");
-    MODELS.forEach(function (m) { var l = document.createElement("label"); l.innerHTML = "<input type='checkbox' id='c_db_" + m + "' checked> <span class='sw' style='background:" + MCOL[m] + "'></span>" + MLAB[m]; bx.appendChild(l); });
+    MODELS.forEach(function (m) { var l = document.createElement("label"); l.innerHTML = "<input type='checkbox' id='c_db_" + m + "' checked> <i class='sw' style='background:" + MCOL[m] + "'></i>" + MLAB[m] + " boundary"; bx.appendChild(l); });
     [dx, dy, $("c_db_shade")].concat(MODELS.map(function (m) { return $("c_db_" + m); })).forEach(function (e) { e.onchange = function () { drawBoundaries(); drawPartPlot(); }; });
     $("c_db_reset").onclick = function () { dx.value = "lilly_share_2023"; dy.value = "avg_risk"; $("c_db_shade").value = "logit"; MODELS.forEach(function (m) { $("c_db_" + m).checked = true; }); drawBoundaries(); drawPartPlot(); };
   }
   function drawPart7() {
-    $("c_counts").innerHTML = "Training rows: <b>" + part.train.length + "</b> · Holdout rows: <b>" + part.hold.length + "</b> · Total: " + (part.train.length + part.hold.length) + " of " + N + " · Folds K = " + part.K + " · Seed " + S.seed;
+    $("c_counts").innerHTML = (part.train.length + part.hold.length) + " of " + N + " prescribers partitioned · folds K = " + part.K + " · seed " + S.seed + ".";
+    $("c_st_counts").textContent = part.train.length + " / " + part.hold.length;
+    $("c_st_sel").textContent = MLAB[bench.selected];
+    $("c_st_acc").textContent = U.fmt(bench[bench.selected].accHo, 3);
+    $("c_st_auc").textContent = U.fmt(bench[bench.selected].aucHo, 3);
     drawPartPlot(); drawBench(); drawBars(); drawDiag(); drawBoundaries(); drawCoefs();
   }
   function drawPartPlot() {
@@ -177,10 +180,10 @@ var C7 = (function () {
     var maj = 1 - E.mean(bench.lpm.yIn), majHo = 1 - E.mean(bench.lpm.yHo);
     var rowsT = MODELS.map(function (id) {
       var r = bench[id];
-      return [r.spec.label, r.spec.params].concat([r.accIn, r.accCV, r.accHo, r.aucIn, r.aucCV, r.aucHo].map(function (v) { return "<span class='num'>" + U.fmt(v, 4) + "</span>"; }));
+      return [r.spec.label, r.spec.params].concat([r.accIn, r.accCV, r.accHo, r.aucIn, r.aucCV, r.aucHo].map(function (v) { return U.fmt(v, 4); }));
     });
     rowsT.push(["Majority class (always Novo-led)", "0", U.fmt(maj, 4), "", U.fmt(majHo, 4), "0.5000", "", "0.5000"]);
-    U.table("c_bench", ["Candidate", "Parameters", "Accuracy in-sample", "Accuracy cross-validated", "Accuracy holdout", "AUC in-sample", "AUC cross-validated", "AUC holdout"], rowsT, { highlight: [MODELS.indexOf(bench.selected)] });
+    U.table("c_bench", ["Candidate", "Parameters", "Accuracy, in-sample", "Accuracy, cross-validated", "Accuracy, holdout", "AUC, in-sample", "AUC, cross-validated", "AUC, holdout"], rowsT, { highlight: [MODELS.indexOf(bench.selected)] });
     var byAuc = MODELS.slice().sort(function (a, b) { return bench[b].aucCV - bench[a].aucCV; }), byAcc = MODELS.slice().sort(function (a, b) { return bench[b].accCV - bench[a].accCV; });
     $("c_bench_note").innerHTML = "Selected on cross-validated accuracy: <b>" + bench[bench.selected].spec.label + "</b> (holdout accuracy " + U.fmt(bench[bench.selected].accHo, 4) + ", holdout AUC " + U.fmt(bench[bench.selected].aucHo, 4) +
       "). Ranking by cross-validated accuracy: " + byAcc.map(function (m) { return MLAB[m]; }).join(" &gt; ") + ". Ranking by cross-validated AUC: " + byAuc.map(function (m) { return MLAB[m]; }).join(" &gt; ") +
@@ -200,15 +203,15 @@ var C7 = (function () {
     ], { w: 520, h: 300, ylabel: "AUC", ymin: 0.5, ymax: 0.95, fmt: function (v) { return v.toFixed(3); }, legendPos: "tl" });
   }
   function drawDiag() {
-    var m = $("c_cm_model").value, thr = +$("c_thr").value; $("c_thr_v").textContent = thr.toFixed(2);
+    var m = U.segGet("c_cm_model"), thr = +$("c_thr").value; $("c_thr_v").textContent = thr.toFixed(2);
     var r = bench[m], c = E.confusion(r.scoreHo, r.yHo, thr), n = r.yHo.length;
     var acc = (c.tp + c.tn) / n, sens = c.tp / (c.tp + c.fn), spec = c.tn / (c.tn + c.fp), prec = c.tp + c.fp ? c.tp / (c.tp + c.fp) : NaN;
-    $("c_cm").innerHTML = "<table class='cm'><tr><th></th><th>Predicted Novo-led (0)</th><th>Predicted Lilly-led (1)</th><th>Total</th></tr>" +
-      "<tr><th>Actual Novo-led (0)</th><td class='tn'>True negatives<br><b>" + c.tn + "</b></td><td class='fp'>False positives<br><b>" + c.fp + "</b></td><td>" + (c.tn + c.fp) + "</td></tr>" +
-      "<tr><th>Actual Lilly-led (1)</th><td class='fn'>False negatives<br><b>" + c.fn + "</b></td><td class='tp'>True positives<br><b>" + c.tp + "</b></td><td>" + (c.fn + c.tp) + "</td></tr>" +
-      "<tr><th>Total</th><td>" + (c.tn + c.fn) + "</td><td>" + (c.fp + c.tp) + "</td><td>" + n + "</td></tr></table>";
-    $("c_cm_stats").innerHTML = "<span class='kpi'>Accuracy = (TP + TN) / n = <b>" + U.fmt(acc, 4) + "</b></span><span class='kpi'>Sensitivity = TP / (TP + FN) = <b>" + U.fmt(sens, 4) + "</b></span>" +
-      "<span class='kpi'>Specificity = TN / (TN + FP) = <b>" + U.fmt(spec, 4) + "</b></span><span class='kpi'>Precision = TP / (TP + FP) = <b>" + U.fmt(prec, 4) + "</b></span>";
+    $("c_cm").innerHTML = "<div class='cmgrid'><div class='cmh'>actual ↓ &nbsp;predicted →</div><div class='cmh'>Novo-led (0)</div><div class='cmh'>Lilly-led (1)</div><div class='cmh'>row total</div>" +
+      "<div class='cmh'>Novo-led (0)</div><div class='cell ok'><b>" + c.tn + "</b><span>true negatives</span></div><div class='cell bad'><b>" + c.fp + "</b><span>false positives</span></div><div class='cell sum'>" + (c.tn + c.fp) + "</div>" +
+      "<div class='cmh'>Lilly-led (1)</div><div class='cell bad'><b>" + c.fn + "</b><span>false negatives</span></div><div class='cell ok'><b>" + c.tp + "</b><span>true positives</span></div><div class='cell sum'>" + (c.fn + c.tp) + "</div>" +
+      "<div class='cmh'>column total</div><div class='cell sum'>" + (c.tn + c.fn) + "</div><div class='cell sum'>" + (c.fp + c.tp) + "</div><div class='cell sum'>" + n + "</div></div>";
+    $("c_cm_stats").innerHTML = "<div class='metrics'><div><span class='k'>accuracy</span><b>" + U.fmt(acc, 4) + "</b><i>(TP + TN) / n</i></div><div><span class='k'>sensitivity (true positive rate)</span><b>" + U.fmt(sens, 4) + "</b><i>TP / (TP + FN)</i></div>" +
+      "<div><span class='k'>specificity (true negative rate)</span><b>" + U.fmt(spec, 4) + "</b><i>TN / (TN + FP)</i></div><div><span class='k'>precision</span><b>" + U.fmt(prec, 4) + "</b><i>TP / (TP + FP)</i></div></div>";
     var lt = bench.lpm.scoreIn, lh = bench.lpm.scoreHo;
     var cnt = function (a) { return [a.filter(function (s) { return s < 0; }).length, a.filter(function (s) { return s > 1; }).length]; };
     var ci = cnt(lt), ch = cnt(lh);
@@ -251,8 +254,8 @@ var C7 = (function () {
   var FEAT = ["non_glp1_claims", "total_benes", "avg_age", "avg_risk", "dual_share", "lilly_share_2023", "NP or PA", "Endocrinology", "Other"];
   function drawCoefs() {
     var fs = ["lpm", "logit", "probit"].map(function (m) { return bench[m].fitted.fit; });
-    var rowsT = [["Intercept β<sub>0</sub>"].concat(fs.map(function (f) { return "<span class='num'>" + U.fmt(f.b0, 4) + "</span>"; }))];
-    FEAT.forEach(function (n, j) { rowsT.push(["β<sub>" + (j + 1) + "</sub> " + n].concat(fs.map(function (f) { return "<span class='num'>" + U.fmt(f.b[j], 4) + "</span>"; }))); });
+    var rowsT = [["Intercept β<sub>0</sub>"].concat(fs.map(function (f) { return U.fmt(f.b0, 4); }))];
+    FEAT.forEach(function (n, j) { rowsT.push(["β<sub>" + (j + 1) + "</sub> " + n].concat(fs.map(function (f) { return U.fmt(f.b[j], 4); }))); });
     rowsT.push(["Iterations to convergence", "closed form", fs[1].iters, fs[2].iters]);
     U.table("c_coefs", ["Term", "M1 LPM", "M2 Logit", "M3 Probit"], rowsT);
   }
@@ -266,10 +269,10 @@ var C7 = (function () {
     tune.benchTune = partTune === part ? bench : T.clsBenchmark(rows, partTune, { kCls: S.kCls });
   }
   function part8() {
-    $("ct_model").onchange = function () { TS.model = $("ct_model").value; TS.idx = null; drawPart8(); };
-    [].forEach.call(document.getElementsByName("ct_pen"), function (r) { r.onchange = function () { TS.pen = r.value; TS.idx = null; drawPart8(); }; });
+    U.segOn("ct_model", function (v) { TS.model = v; TS.idx = null; drawPart8(); });
+    U.segOn("ct_pen", function (v) { TS.pen = v; TS.idx = null; drawPart8(); });
     $("ct_slider").oninput = function () { TS.idx = +$("ct_slider").value; drawPart8(); };
-    $("ct_reset").onclick = function () { TS = { model: "logit", pen: "ridge", idx: null }; $("ct_model").value = "logit"; document.getElementsByName("ct_pen")[0].checked = true; drawPart8(); };
+    $("ct_reset").onclick = function () { TS = { model: "logit", pen: "ridge", idx: null }; U.segSet("ct_model", "logit"); U.segSet("ct_pen", "ridge"); drawPart8(); };
   }
   function lamX(l) { return l === 0 ? 1e-5 : l; }
   var LXF = function (v) { return v <= 1.0001e-5 ? "0" : "1e" + Math.round(Math.log10(v)); };
@@ -342,6 +345,20 @@ var C7 = (function () {
 
 /* ===== Start-up: build both tasks, then print the default values for the replication check ===== */
 (function () {
+  [].forEach.call(document.querySelectorAll(".code-seg button[data-lang]"), function (b) {
+    b.addEventListener("click", function () {
+      var lang = b.getAttribute("data-lang");
+      [].forEach.call(document.querySelectorAll(".code-seg button[data-lang]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      U.$("code-r").hidden = lang !== "r"; U.$("code-py").hidden = lang !== "py";
+    });
+  });
+  [].forEach.call(document.querySelectorAll("button.copy"), function (b) {
+    b.addEventListener("click", function () {
+      var t = U.$(b.getAttribute("data-target")).textContent;
+      try { navigator.clipboard.writeText(t).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy script"; }, 1500); }); }
+      catch (e) { var r = document.createRange(); r.selectNodeContents(U.$(b.getAttribute("data-target"))); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    });
+  });
   R.init(); C7.init();
   setTimeout(function waitReady() {
     if (!R.part() || !C7.part() || !R.tune() || !C7.tune()) return setTimeout(waitReady, 200);
