@@ -1,4 +1,4 @@
 <div class="block mine">
-<p>We choose by cross-validated error, not in-sample error, because minimizing in-sample error is easy but not effective for predicting new data. The polynomials show it: degree 4 has a lower expected in-sample RMSE than degree 3 (2.9909 against 2.9936) but a higher cross-validated RMSE (3.0108 against 3.0044).</p>
-<p>The winner is the multivariate k-nearest neighbors model (k = 10). It has the lowest cross-validated RMSE (2.3926) and the lowest holdout RMSE (2.4668), as well as the lowest expected in-sample RMSE (2.1022). The next best, the multivariate linear model, has a cross-validated RMSE of 2.5860 and a holdout RMSE of 2.6321.</p>
+<p>I pick the winner by cross-validated error instead of in-sample error because minimizing in-sample error is easy, but it doesn't help you predict new data. The polynomials show it: degree 4 has a lower expected in-sample RMSE than degree 3 (2.9909 vs 2.9936) but a higher cross-validated RMSE (3.0108 vs 3.0044).</p>
+<p>The winner is the multivariate k-nearest neighbors model (k = 10). It has the lowest cross-validated RMSE (2.3926), the lowest holdout RMSE (2.4668), and the lowest expected in-sample RMSE too (2.1022). The next best, the multivariate linear model, has a cross-validated RMSE of 2.5860 and a holdout RMSE of 2.6321.</p>
 </div>

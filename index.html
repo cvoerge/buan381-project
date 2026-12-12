@@ -167,9 +167,9 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- =================================================================== PART 0 -->
 <h2 id="p0"><span class="partno">Part 0</span>Introduction: two questions a GLP-1 maker would pay to answer</h2>
 <div class="block mine">
-<p>GLP-1 demand is worldwide. A 2026 study in <i>The Lancet Diabetes &amp; Endocrinology</i> estimated that about 27% of adults aged 25 to 64 in 99 countries, roughly 799 million people, are eligible for GLP-1 drugs for weight management. Novo Nordisk's own 2025 annual report says almost 1 billion people live with obesity, yet its obesity drugs reached only 3.6 million of them in 2025. Novo Nordisk and Eli Lilly are currently in a duopoly.</p>
-<p>Novo Nordisk (NVO) is huge in the GLP-1 and diabetes space, with the semaglutides Ozempic and Wegovy, and it also works in rare diseases and several other areas. Lilly and Novo are in a battle over who is winning what, and the problem for Novo is that it is losing. The branded GLP-1 obesity market more than doubled by volume in 2025 (up 104%), and Novo still leads it with 59.6% of branded volume, but its share of the diabetes market fell 3.6 percentage points in a year to 30.1%, from losses in the US and internationally. Looking at their share prices, the gap in P/E is massive: about 44 times earnings for Lilly against just under 10 for Novo in late November 2026. That gap is mostly about growth forecasts. Lilly is growing its top line much faster, while Novo expects its 2026 adjusted sales to fall 5% to 13% at constant exchange rates.</p>
-<p>This activity asks two questions a GLP-1 maker like Novo would pay to answer: where is the demand for obesity treatment concentrated, and which prescribers is it losing to Lilly?</p>
+<p>GLP-1 demand is worldwide. A 2026 study in <i>The Lancet Diabetes &amp; Endocrinology</i> estimated that about 27% of adults aged 25 to 64 across 99 countries, roughly 799 million people, qualify for GLP-1 drugs for weight loss. Novo's own 2025 annual report says almost 1 billion people live with obesity, and Novo's obesity drugs only reached 3.6 million of them in 2025. Right now Novo Nordisk and Eli Lilly basically have a duopoly.</p>
+<p>Novo (NVO) is huge in GLP-1s and diabetes, with the semaglutides Ozempic and Wegovy, and it's also in rare diseases and a bunch of other areas. Lilly and Novo are fighting over who's winning what, and the problem for Novo is that it's kind of losing. The branded GLP-1 obesity market more than doubled by volume in 2025 (up 104%), and Novo still leads it with 59.6% of branded volume, but its share of the diabetes market dropped 3.6 percentage points in a year to 30.1% because of losses in the US and internationally. The P/E gap is massive: Lilly traded around 44 times earnings and Novo just under 10 in late November 2026. That gap is mostly about growth. Lilly is growing its top line way faster, while Novo expects its 2026 adjusted sales to fall 5% to 13% at constant exchange rates.</p>
+<p>So this activity asks two questions Novo would pay to answer: where is the demand for obesity treatment concentrated, and which prescribers is it losing to Lilly?</p>
 <p class="sources">Sources: Yoo et al., "GLP-1 receptor agonists for obesity: eligibility across 99 countries," <i>Lancet Diabetes &amp; Endocrinology</i> 14(2), February 2026; Novo Nordisk, <i>Annual Report 2025</i>, pp. 9, 13, 15, 16, 21; The Motley Fool, "Eli Lilly Is Now Worth 7 Novo Nordisks," 27 November 2026.</p>
 </div>
 
@@ -187,8 +187,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- =================================================================== PART 1 -->
 <h2 id="p1"><span class="partno">Part 1 · Regression</span>The county data and its descriptive features</h2>
 <div class="block mine">
-<p>Each row is one U.S. county, and the goal is to predict its adult obesity rate from health behaviors and access to care. The correlation matrix shows that physical inactivity is most closely linked to obesity (r = 0.746), followed by smoking (0.715) and short sleep (0.540). Binge drinking has a weak negative correlation (−0.264): counties with more binge drinking tend to have slightly lower obesity, which does not mean drinking prevents it. Correlation shows which variables move together, not what causes obesity.</p>
-<p>In the scatter, obesity rises with physical inactivity, a little more steeply on the left than on the right, with most counties clustered around 25% inactivity and 35% to 40% obesity and a few outliers at the high end of inactivity and the low end of obesity. Coloring by region shows clear groups: the South sits in the upper right, with high inactivity and high obesity; the West and the Northeast sit in the lower left; and the Midwest sits high on obesity at only middling inactivity. Region seems to carry information that inactivity alone misses.</p>
+<p>Each row is one U.S. county, and I'm trying to predict its adult obesity rate from health behaviors and access to care. In the correlation matrix, physical inactivity is the most correlated with obesity (r = 0.746), then smoking (0.715) and short sleep (0.540). Binge drinking actually has a weak negative correlation (−0.264), so counties with more binge drinking have slightly lower obesity. That doesn't mean drinking prevents obesity though. Correlation just shows what moves together, not what causes what.</p>
+<p>In the scatter, obesity goes up with physical inactivity, a little steeper on the left than on the right. Most counties are bunched around 25% inactivity and 35% to 40% obesity, with a few outliers at the high end of inactivity and the low end of obesity. When you color by region you can see clear groups: the South is in the upper right (high inactivity, high obesity), the West and Northeast are in the lower left, and the Midwest is high on obesity with only middling inactivity. So region seems to carry info that inactivity alone misses.</p>
 </div>
 
 <div class="two" style="margin-top:18px">
@@ -220,14 +220,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- =================================================================== PART 2 -->
 <h2 id="p2"><span class="partno">Part 2 · Regression</span>The model candidates, in four segments</h2>
 <div class="block mine">
-<p>We try four different types of model because we cannot know which type will fit the data best until we try all of them. We also want both E<sub>in</sub> and E<sub>out</sub> to be low without blowing up the model with too many parameters, because adding too many can make E<sub>out</sub> skyrocket.</p>
+<p>I tried four different types of models because there's no way to know which type fits the data best until you actually try them. I also want both E<sub>in</sub> and E<sub>out</sub> to be low without blowing up the model with too many parameters, because adding too many can make E<sub>out</sub> skyrocket.</p>
 </div>
 
 <div class="panel" style="margin-top:18px"><h3>Candidates</h3><div class="cmp-wrap" id="r_cands"></div></div>
 <h3 style="margin-top:28px">What is a spline?</h3>
 <div class="block mine">
-<p>A spline splits the range of physical inactivity into regions at points called knots, placed so that each region holds the same number of counties. It fits a separate cubic curve in each region and joins the pieces smoothly at the knots, so the curve can bend in one part of the range without bending everywhere. Adding knots adds regions, so the curve gets more flexible, but with diminishing returns: the first one or two knots move the curve a lot, and each knot after that changes it less.</p>
-<p>The spline is "natural" because its second derivative is forced to zero at the edges, so it straightens out beyond the outermost data. A degree-4 polynomial has the same five parameters but no such rule, so its curvature, the rate at which the slope changes, can swing at the edges, where few counties anchor it.</p>
+<p>A spline splits the range of physical inactivity into regions at points called knots, placed so each region has the same number of counties. It fits a separate cubic curve in each region and connects the pieces smoothly at the knots, so the curve can bend in one part of the range without bending everywhere. More knots means more regions and a bendier curve, but with diminishing returns: the first one or two knots move the curve a lot, and each one after that changes it less and less.</p>
+<p>It's called "natural" because the second derivative is forced to zero at the edges, so the curve straightens out past the outermost data. A degree-4 polynomial has the same five parameters but no rule like that, so its curvature (how fast the slope changes) can swing around at the edges, where there aren't many counties holding it in place.</p>
 </div>
 
 <section class="lab" aria-label="A natural cubic spline with an adjustable number of knots">
@@ -243,8 +243,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- =================================================================== PART 3 -->
 <h2 id="p3"><span class="partno">Part 3 · Regression</span>Partitioning, cross-validation and the benchmark</h2>
 <div class="block mine">
-<p>We choose by cross-validated error, not in-sample error, because minimizing in-sample error is easy but not effective for predicting new data. The polynomials show it: degree 4 has a lower expected in-sample RMSE than degree 3 (2.9909 against 2.9936) but a higher cross-validated RMSE (3.0108 against 3.0044).</p>
-<p>The winner is the multivariate k-nearest neighbors model (k = 10). It has the lowest cross-validated RMSE (2.3926) and the lowest holdout RMSE (2.4668), as well as the lowest expected in-sample RMSE (2.1022). The next best, the multivariate linear model, has a cross-validated RMSE of 2.5860 and a holdout RMSE of 2.6321.</p>
+<p>I pick the winner by cross-validated error instead of in-sample error because minimizing in-sample error is easy, but it doesn't help you predict new data. The polynomials show it: degree 4 has a lower expected in-sample RMSE than degree 3 (2.9909 vs 2.9936) but a higher cross-validated RMSE (3.0108 vs 3.0044).</p>
+<p>The winner is the multivariate k-nearest neighbors model (k = 10). It has the lowest cross-validated RMSE (2.3926), the lowest holdout RMSE (2.4668), and the lowest expected in-sample RMSE too (2.1022). The next best, the multivariate linear model, has a cross-validated RMSE of 2.5860 and a holdout RMSE of 2.6321.</p>
 </div>
 
 <section class="lab" id="lab-r" aria-label="Partition, cross-validate and benchmark the regression candidates">
@@ -315,7 +315,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- =================================================================== PART 4 -->
 <h2 id="p4"><span class="partno">Part 4 · Regression</span>Tuning and regularizing each model</h2>
 <div class="block mine">
-<p>As λ moves all the way to the right, the coefficient lines get flatter and shrink toward zero. Tuning did not really change the errors in the summary table. The optimal polynomial's holdout RMSE stayed at 3.1035 with ridge and moved to 3.1034 with lasso, and the spline and multivariate models changed by just as little, less than 0.002 percentage points each.</p>
+<p>When I drag λ all the way to the right, the coefficient lines get flatter and shrink toward zero. Tuning didn't really change the errors in the summary table. The optimal polynomial's holdout RMSE stayed at 3.1035 with ridge and only moved to 3.1034 with lasso, and the spline and multivariate models changed by less than 0.002 percentage points each.</p>
 </div>
 
 <section class="lab" id="lab-rt" aria-label="Tune and regularize the regression candidates">
@@ -341,7 +341,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
 <!-- =================================================================== PART 5 -->
 <h2 id="p5"><span class="partno">Part 5 · Classification</span>The prescriber data and its descriptive features</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>The logit model is useful basically because it beats the baseline. Always guessing Novo-led gets 65.5% of the holdout prescribers right without learning anything, and logit gets 75.3%. The baseline matters because if a model only performs as well as the baseline, or even worse, it should be thrown out.</p>
+<p>The input that separates the two groups is the 2023 Lilly share. Novo-led prescribers averaged a 2023 Lilly share of 0.301 and Lilly-led prescribers averaged 0.645, with a big spike of Novo-led prescribers at 0 and of Lilly-led prescribers at 1. So prescribers who already leaned toward Lilly in 2023 mostly stayed Lilly-led in 2024.</p>
+</div>
+
 <div class="two" style="margin-top:18px">
   <div class="panel"><h3>Data card</h3><div id="c_card"></div></div>
   <div class="panel"><h3>Variables</h3><div id="c_vars"></div></div>
@@ -370,13 +374,19 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
 <!-- =================================================================== PART 6 -->
 <h2 id="p6"><span class="partno">Part 6 · Classification</span>The model candidates</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>kNN doesn't fit an equation like the other three. To classify a prescriber, it finds the k most similar prescribers in the training data and goes with what most of them are, and I get to choose k, the number of neighbors. The other three each just have 10 parameters (an intercept and nine slopes). kNN can also follow irregular boundaries between the two classes, which the other three can't.</p>
+</div>
+
 <div class="panel" style="margin-top:18px"><h3>Candidates</h3><div class="cmp-wrap" id="c_cands"></div></div>
 <div class="panel" style="margin-top:16px"><h3>Logit and probit activation functions</h3><p class="cap" style="margin:0 0 6px">Both pass the same signal <span class="math">s = β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + … + β<sub>9</sub>x<sub>9</sub></span> through an S-shaped function that maps it into a probability between 0 and 1.</p><div id="c_act"></div></div>
 
 <!-- =================================================================== PART 7 -->
 <h2 id="p7"><span class="partno">Part 7 · Classification</span>Partitioning, cross-validation and the benchmark</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>As I raise the threshold, the true negative rate goes up, and as I lower it, the true positive rate goes up. So a lower threshold catches more Lilly-led prescribers but also flags more Novo-led ones by mistake. Which threshold is best depends on which mistake costs more. Here a false negative is a Lilly-led prescriber the model misses, and a false positive is a Novo-led prescriber it flags by mistake. False negatives are probably the costlier one for Novo, since those are prescribers it's losing without knowing it.</p>
+</div>
+
 <section class="lab" id="lab-c" aria-label="Partition, cross-validate and benchmark the classification candidates">
   <div class="controls">
     <div class="ctl"><span class="t">Training fraction</span>
@@ -431,7 +441,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
 <!-- =================================================================== PART 8 -->
 <h2 id="p8"><span class="partno">Part 8 · Classification</span>Tuning and regularizing each model</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>Tuning helped in some cases: probit with ridge went from 75.2% to 75.5% holdout accuracy, and kNN with 41 neighbors instead of 15 went from 72.5% to 72.8%, so it was worth trying. A 0.3 percentage point gain is only about 2 more prescribers out of the 600 in the holdout, but it's still arguably helpful if it's not too expensive to implement.</p>
+</div>
+
 <section class="lab" id="lab-ct" aria-label="Tune and regularize the classification candidates">
   <div class="controls">
     <div class="ctl"><span class="t">Model</span>
