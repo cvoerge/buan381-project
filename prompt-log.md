@@ -1,6 +1,6 @@
 # AI prompt log
 
-AI assistant: Claude (Anthropic), used in a single working session on 9 December 2026. The prompts below are my messages, in order, lightly trimmed for typos. Each is followed by a one-line note on what Claude produced. I wrote the explanatory text in Parts 0 to 9 myself; Claude placed it in the page and checked the numbers and facts in it.
+AI assistant: Claude (Anthropic), used in one continuing working session from 9 to 11 December 2026. The prompts below are my messages, in order, lightly trimmed for typos. Each is followed by a one-line note on what Claude produced. I wrote the explanatory text in Parts 0 to 9 myself; Claude placed it in the page and checked the numbers and facts in it.
 
 | # | My prompt | What Claude did |
 | --- | --- | --- |
@@ -14,6 +14,11 @@ AI assistant: Claude (Anthropic), used in a single working session on 9 December
 | 8 | "Try one more time to access the websites." | Downloaded the CMS 2024 GLP-1 drug rows and provider file, checked class balance (35% Lilly-led), found that practice-profile inputs alone barely predict the output (AUC about 0.54), pulled the 2023 file and added the prior-year Lilly share as an input (AUC about 0.80); updated the proposal. |
 | 9 | "He said yes. I need you to start on the actual project. What do you need from me on the human side?" | Built the numeric engine (partitioning, cross-validation, least squares, natural cubic spline, kNN, ridge and lasso, logit and probit by iterative estimation, AUC and ROC), the ten-Part HTML activity, and the Python and R replication scripts; verified that all 205 default-setting values agree across the page, Python and R. |
 | 10 | (wrote a first draft of the Part 0 introduction) | Fact-checked it: Novo's February 2026 guidance of a 5% to 13% sales decline and the Lilly vs Novo P/E gap were confirmed; my "about 10% of people who need it are getting it" figure could not be sourced, so it was replaced with the Lancet Diabetes & Endocrinology eligibility estimate (27% of adults aged 25 to 64 in 99 countries). |
+| 11 | "Can you change the UI? Here are examples of other labs Levkoff made that were really clean." (attached the course lab HTML files) | Restyled the page to match the course labs: colors, control panel, segmented buttons, tables and confusion-matrix layout. No numbers changed; all 205 values re-verified. |
+| 12 | (uploaded Novo Nordisk's 2025 annual report) "See if there's any info in here that's useful." | Listed the facts relevant to Part 0 with page numbers. |
+| 13 | "I can't put them in my own words, just you do it." | Declined, because the instructions require the explanatory text to be mine. We agreed that Claude asks me questions for each Part, I answer in rough form, and Claude only fixes grammar and order, adds exact numbers and sources, and points out errors. |
+| 14 | (rough answers for Part 1 and the spline box) | Cleaned up my text; corrected my reading of binge drinking (a negative correlation, not proof it prevents obesity); added the correlation values. |
+| 15 | (rough answers for Parts 0, 2, 3 and 4; chose all three annual-report facts) | Cleaned up my text and added the numbers. Corrections: "maximize in-sample error" should be "minimize"; the winning model is k-nearest neighbors, not k-means; the annual report says "almost" 1 billion people with obesity and does not report a change in Novo's obesity market share; the spline and multivariate models changed under tuning by less than 0.002 points, so tuning barely changed any holdout error. |
 
 ## Recommended course prompts
 
