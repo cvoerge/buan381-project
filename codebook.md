@@ -47,7 +47,7 @@ Excluded on purpose: diabetes, high blood pressure, high cholesterol, coronary h
 
 **Sources.** Centers for Medicare & Medicaid Services (CMS), Office of Enterprise Data and Analytics:
 - *Medicare Part D Prescribers by Provider and Drug*, data year 2024 (file `MUP_DPR_RY26_P04_V10_DY24_NPIBN.csv`, API dataset 9552739e-3d05-4c1b-8eff-ecabf391e2e5) and data year 2023 (API dataset e54db557-cd82-4e91-a0fe-61aad5865d69). https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers
-- *Medicare Part D Prescribers by Provider*, data year 2024 (file `mup_dpr_ry26_p04_v20_dy24_npi.csv`).
+- *Medicare Part D Prescribers by Provider*, data year 2024 (file `mup_dpr_ry26_p04_v20_dy24_npi.csv`, 1,416,883 prescribers, about 790 MB). Because of GitHub's size limit, the submitted raw copy keeps only this file's rows for the 199,608 prescribers in the 2024 GLP-1 drug file (`data/raw/cms/partd_by_provider_2024_glp1_prescribers_raw.csv.gz`), untouched and with every column. The cleaning script gives an identical cleaned file from either version; only the provider-file row count in the log differs.
 
 Pulled 2026-12-09. Only the GLP-1 rows of the drug-level files were downloaded, through the CMS data API filtered by brand name (Ozempic, Rybelsus, Wegovy, Mounjaro, Zepbound, Trulicity) and by generic name (liraglutide, which covers Victoza 2-Pak, Victoza 3-Pak and generic liraglutide). Script: `scripts/pull_cms_drug.py` (run once per data year). Raw files are kept untouched in `data/raw/cms/`.
 

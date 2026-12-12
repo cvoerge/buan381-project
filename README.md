@@ -46,13 +46,13 @@ python scripts/clean_places.py data/raw/places_county_2025_raw.csv data/clean/pl
 # (optional) re-download the GLP-1 rows; the repository already holds them as .csv.gz
 python scripts/pull_cms_drug.py 2024 data/raw/cms/partd_glp1_by_provider_drug_raw.csv
 python scripts/pull_cms_drug.py 2023 data/raw/cms/partd_glp1_by_provider_drug_2023_raw.csv
-# download the 2024 "Part D Prescribers by Provider" CSV from data.cms.gov to data/raw/cms/partd_by_provider_2024_raw.csv
-python scripts/clean_cms.py data/raw/cms/partd_glp1_by_provider_drug_raw.csv.gz data/raw/cms/partd_by_provider_2024_raw.csv \
+# the provider-level rows for every GLP-1 prescriber are stored as partd_by_provider_2024_glp1_prescribers_raw.csv.gz
+python scripts/clean_cms.py data/raw/cms/partd_glp1_by_provider_drug_raw.csv.gz data/raw/cms/partd_by_provider_2024_glp1_prescribers_raw.csv.gz \
        data/raw/cms/partd_glp1_by_provider_drug_2023_raw.csv.gz data/clean/cms_glp1_prescribers_clean.csv data/clean/cms_cleaning_log.txt
 python build/build.py            # reassembles index.html
 ```
 
-Note: the 2024 provider-level CMS file is about 790 MB, above GitHub's file-size limit, so it is not stored in this repository. Its exact source file is named in the codebook.
+Note: the full 2024 provider-level CMS file is about 790 MB, above GitHub's file-size limit. The repository instead stores its rows, untouched and with all columns, for the 199,608 prescribers who appear in the 2024 GLP-1 drug file (`partd_by_provider_2024_glp1_prescribers_raw.csv.gz`). Every prescriber the cleaning script can use is among them, and running the script on this extract reproduces the cleaned file byte for byte. The full file is named in the codebook.
 
 ## Data licenses
 
