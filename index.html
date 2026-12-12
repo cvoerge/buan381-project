@@ -315,7 +315,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- =================================================================== PART 4 -->
 <h2 id="p4"><span class="partno">Part 4 · Regression</span>Tuning and regularizing each model</h2>
 <div class="block mine">
-<p>When I drag λ all the way to the right, the coefficient lines get flatter and shrink toward zero. Tuning didn't really change the errors in the summary table. The optimal polynomial's holdout RMSE stayed at 3.1035 with ridge and only moved to 3.1034 with lasso, and the spline and multivariate models changed by less than 0.002 percentage points each.</p>
+<p>When I drag λ all the way to the right, the coefficient lines get flatter and shrink toward zero. Tuning didn't really change the errors in the summary table. The optimal polynomial's holdout RMSE stayed at 3.1035 with ridge and only moved to 3.1034 with lasso, and the spline and multivariate models changed by less than 0.002 percentage points each. Tuning is supposed to take out extra error, but the optimal polynomial's in-sample and cross-validated RMSE were already basically the same (2.9936 vs 3.0044), so there wasn't much error for it to take out.</p>
 </div>
 
 <section class="lab" id="lab-rt" aria-label="Tune and regularize the regression candidates">
