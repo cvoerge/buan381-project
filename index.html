@@ -167,10 +167,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- =================================================================== PART 0 -->
 <h2 id="p0"><span class="partno">Part 0</span>Introduction: two questions a GLP-1 maker would pay to answer</h2>
 <div class="block mine">
-<p>GLP-1 demand is worldwide. A 2026 study in <i>The Lancet Diabetes &amp; Endocrinology</i> estimated that about 27% of adults aged 25 to 64 in 99 countries, roughly 799 million people, are eligible for GLP-1 drugs for weight management. Novo Nordisk and Eli Lilly are currently in a duopoly.</p>
-<p>Novo Nordisk (NVO) is huge in the GLP-1 and diabetes space, with the semaglutides Ozempic and Wegovy, and it also works in rare diseases and several other areas. Lilly and Novo are in a battle over who is winning what, and the problem for Novo is that it is losing. Looking at their share prices, the gap in P/E is massive: about 44 times earnings for Lilly against just under 10 for Novo in late November 2026. That gap is mostly about growth forecasts. Lilly is growing its top line much faster, while Novo guided in February 2026 to a 5% to 13% decline in sales at constant exchange rates for the year.</p>
+<p>GLP-1 demand is worldwide. A 2026 study in <i>The Lancet Diabetes &amp; Endocrinology</i> estimated that about 27% of adults aged 25 to 64 in 99 countries, roughly 799 million people, are eligible for GLP-1 drugs for weight management. Novo Nordisk's own 2025 annual report says almost 1 billion people live with obesity, yet its obesity drugs reached only 3.6 million of them in 2025. Novo Nordisk and Eli Lilly are currently in a duopoly.</p>
+<p>Novo Nordisk (NVO) is huge in the GLP-1 and diabetes space, with the semaglutides Ozempic and Wegovy, and it also works in rare diseases and several other areas. Lilly and Novo are in a battle over who is winning what, and the problem for Novo is that it is losing. The branded GLP-1 obesity market more than doubled by volume in 2025 (up 104%), and Novo still leads it with 59.6% of branded volume, but its share of the diabetes market fell 3.6 percentage points in a year to 30.1%, from losses in the US and internationally. Looking at their share prices, the gap in P/E is massive: about 44 times earnings for Lilly against just under 10 for Novo in late November 2026. That gap is mostly about growth forecasts. Lilly is growing its top line much faster, while Novo expects its 2026 adjusted sales to fall 5% to 13% at constant exchange rates.</p>
 <p>This activity asks two questions a GLP-1 maker like Novo would pay to answer: where is the demand for obesity treatment concentrated, and which prescribers is it losing to Lilly?</p>
-<p class="sources">Sources: Yoo et al., "GLP-1 receptor agonists for obesity: eligibility across 99 countries," <i>Lancet Diabetes &amp; Endocrinology</i> 14(2), February 2026; Novo Nordisk 2026 outlook, announced 3 February 2026 (reported by Reuters and STAT); The Motley Fool, "Eli Lilly Is Now Worth 7 Novo Nordisks," 27 November 2026.</p>
+<p class="sources">Sources: Yoo et al., "GLP-1 receptor agonists for obesity: eligibility across 99 countries," <i>Lancet Diabetes &amp; Endocrinology</i> 14(2), February 2026; Novo Nordisk, <i>Annual Report 2025</i>, pp. 9, 13, 15, 16, 21; The Motley Fool, "Eli Lilly Is Now Worth 7 Novo Nordisks," 27 November 2026.</p>
 </div>
 
 <div class="panel" style="max-width:980px">
@@ -219,7 +219,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
 <!-- =================================================================== PART 2 -->
 <h2 id="p2"><span class="partno">Part 2 · Regression</span>The model candidates, in four segments</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>We try four different types of model because we cannot know which type will fit the data best until we try all of them. We also want both E<sub>in</sub> and E<sub>out</sub> to be low without blowing up the model with too many parameters, because adding too many can make E<sub>out</sub> skyrocket.</p>
+</div>
+
 <div class="panel" style="margin-top:18px"><h3>Candidates</h3><div class="cmp-wrap" id="r_cands"></div></div>
 <h3 style="margin-top:28px">What is a spline?</h3>
 <div class="block mine">
@@ -239,7 +242,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
 <!-- =================================================================== PART 3 -->
 <h2 id="p3"><span class="partno">Part 3 · Regression</span>Partitioning, cross-validation and the benchmark</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>We choose by cross-validated error, not in-sample error, because minimizing in-sample error is easy but not effective for predicting new data. The polynomials show it: degree 4 has a lower expected in-sample RMSE than degree 3 (2.9909 against 2.9936) but a higher cross-validated RMSE (3.0108 against 3.0044).</p>
+<p>The winner is the multivariate k-nearest neighbors model (k = 10). It has the lowest cross-validated RMSE (2.3926) and the lowest holdout RMSE (2.4668), as well as the lowest expected in-sample RMSE (2.1022). The next best, the multivariate linear model, has a cross-validated RMSE of 2.5860 and a holdout RMSE of 2.6321.</p>
+</div>
+
 <section class="lab" id="lab-r" aria-label="Partition, cross-validate and benchmark the regression candidates">
   <div class="controls">
     <div class="ctl"><span class="t">Training fraction</span>
@@ -307,7 +314,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
 <!-- =================================================================== PART 4 -->
 <h2 id="p4"><span class="partno">Part 4 · Regression</span>Tuning and regularizing each model</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>As λ moves all the way to the right, the coefficient lines get flatter and shrink toward zero. Tuning did not really change the errors in the summary table. The optimal polynomial's holdout RMSE stayed at 3.1035 with ridge and moved to 3.1034 with lasso, and the spline and multivariate models changed by just as little, less than 0.002 percentage points each.</p>
+</div>
+
 <section class="lab" id="lab-rt" aria-label="Tune and regularize the regression candidates">
   <div class="controls">
     <div class="ctl"><span class="t">Model</span>
