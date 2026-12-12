@@ -464,7 +464,12 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
 <!-- =================================================================== PART 9 -->
 <h2 id="p9"><span class="partno">Part 9</span>What the two tasks shared, what differed, and what I recommend</h2>
-<div class='block placeholder'><p>Explanation for this part: Carter is writing it.</p></div>
+<div class="block mine">
+<p>kNN won for counties because the relationship there is bendy and changes across the data: obesity rises a little steeper on the left, and the regions sit in separate clusters. kNN is flexible enough to follow that, and it won in every seed I tried. For prescribers the pattern is closer to a straight ramp. Going from a 2023 Lilly share of 0.2 to 0.4 up to 0.8 to 0.99, the share of prescribers who are Lilly-led climbs from 19% to 42% to 67% to 92%, and a simple model like logit already handles a ramp like that. kNN mostly memorized the training prescribers instead. It got 77.1% accuracy in training but only 72.6% in cross-validation, so it expected the data it had already seen instead of being prepared for new data.</p>
+<p>I picked each model the same way as in Part 3, by cross-validated error. For counties I'd use kNN (cross-validated RMSE 2.3926, holdout RMSE 2.4668). For prescribers I'd use logit (cross-validated accuracy 74.5%, holdout accuracy 75.3%), though probit is basically tied with it.</p>
+<p>For Novo, the prescriber model flags doctors who are probably Lilly-led. Novo should try to figure out what makes those prescribers different and target them with more effective products or better deals.</p>
+</div>
+
 
 <!-- =================================================================== SCRIPTS -->
 <h2 id="scripts">Replicate this activity in your own IDE</h2>
