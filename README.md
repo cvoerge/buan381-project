@@ -57,3 +57,7 @@ Note: the full 2024 provider-level CMS file is about 790 MB, above GitHub's file
 ## Data licenses
 
 CDC PLACES data are in the public domain. CMS Medicare Part D Prescriber data are public U.S. government works. Neither contains patient-level information.
+
+## Dataset proposal
+
+The approved dataset proposal is in `Dataset_Proposal.pdf`.
