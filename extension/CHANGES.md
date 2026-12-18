@@ -1,6 +1,6 @@
 # Corrections to the NVO pitch model and deck (December 2026)
 
-The pitch (Carter Voerge with JR Cifone, April to May 2026) is kept as pitched. These are the errors fixed for Part 10. Every corrected model cell carries a cell comment.
+The pitch (co-written by Carter Voerge, April to May 2026) is kept as pitched. These are the errors fixed for Part 10. Every corrected model cell carries a cell comment.
 
 ## Model (`NVO_Financial_Model_v2.xlsx`)
 | Where | Was | Now | Why |
