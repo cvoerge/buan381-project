@@ -112,6 +112,12 @@ table.corr td{text-align:center;}
 .metrics i{display:block;font-style:normal;font-family:"Times New Roman",Times,Georgia,serif;font-size:.84rem;color:var(--muted);}
 
 /* prose blocks (the student's explanations) */
+.invtip{position:absolute;z-index:5;background:#1C2426;color:#fff;font-size:.8rem;line-height:1.35;padding:8px 10px;border-radius:6px;pointer-events:none;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+.invtip .m{color:#C9D2D5;} .invtip table{border-collapse:collapse;margin-top:4px;} .invtip td{padding:1px 6px 1px 0;font-variant-numeric:tabular-nums;} .invtip td:last-child{text-align:right;}
+.invtip tr.t td{border-top:1px solid #5E6B6E;font-weight:600;} .invtip i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;}
+.verdict{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;}
+.verdict.ok{background:var(--ok-bg);color:var(--ok-ink);} .verdict.mix{background:var(--warn-bg);color:var(--warn-ink);} .verdict.bad{background:var(--bad-bg);color:var(--bad-ink);}
+.extnote{font-size:.85rem;color:var(--muted);border:1px dashed var(--rule);border-radius:8px;padding:8px 12px;margin:10px 0;max-width:72ch;}
 .block{border-left:4px solid var(--rule);padding:10px 16px;margin:14px 0;background:var(--panel);border-radius:0 8px 8px 0;max-width:72ch;}
 .block p{max-width:none;}
 .block p:last-child{margin-bottom:0;}
@@ -160,6 +166,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
   <li><a href="#p7">Part 7. Classification benchmark</a></li>
   <li><a href="#p8">Part 8. Classification tuning</a></li>
   <li><a href="#p9">Part 9. Closing</a></li>
+  <li><a href="#p10">Part 10. Extension: what this means for Novo's stock</a></li>
   <li><a href="#scripts">R and Python scripts</a></li>
 </ul>
 <p>Every model on this page is estimated live in your browser from the data embedded in the file; nothing is pre-computed. Each task has its own seed, training fraction and number of folds <span class="math">K</span> (Parts 3 and 7), and the same seed always gives the same partition and the same numbers. Training rows are <span style="color:var(--fit);font-weight:600">blue dots</span> and holdout rows are <span style="color:var(--truth);font-weight:600">red triangles</span>. <span class="math">E<sub>in</sub></span> is the error on the rows a model was fitted to, the cross-validated error is the average over the <span class="math">K</span> folds, and <span class="math">E<sub>out</sub></span> is the error on holdout rows the model never saw. The cost is <span class="math">C(β)</span> and the regularization parameter is <span class="math">λ</span>. Defaults: seed 381, 70% training, <span class="math">K</span> = 5.</p>
@@ -429,6 +436,94 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <h2 id="p9"><span class="partno">Part 9</span>What the two tasks shared, what differed, and what I recommend</h2>
 {{TEXT_P9}}
 
+<!-- =================================================================== PART 10 (extension) -->
+<h2 id="p10"><span class="partno">Part 10 · Extension, added after submission</span>What this means for Novo Nordisk's stock</h2>
+<p class="extnote">This part goes beyond the assignment. It connects the two studies to an equity pitch on Novo Nordisk (NVO) that I wrote with JR Cifone in April and May 2026. Prices and company guidance are updated to 16 December 2026; the model's forecasts are kept as pitched, with errors corrected (listed in the model file). Not investment advice.</p>
+{{TEXT_P10A}}
+<section class="lab" aria-label="Pitch scorecard: what we said and what happened">
+  <div class="controls"><div class="ctl"><span class="t">Scorecard</span><div class="hint">Each pillar of the May 2026 pitch, checked against what happened by December 2026.</div></div>
+    <div class="status" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><div class="k">Pitch price, 7 May</div><div class="v">$45.76</div></div>
+      <div class="stat"><div class="k">Price, 16 Dec</div><div class="v truth">$39.61</div></div>
+      <div class="stat"><div class="k">My target</div><div class="v acc">$61.01</div></div>
+      <div class="stat"><div class="k">Street average</div><div class="v">$44.75</div></div></div></div>
+  <div class="stage"><div class="panel"><h3>Then and now</h3>
+    <table class="cmp txt"><thead><tr><th>Pillar</th><th>What we said in May 2026</th><th>What happened by December 2026</th><th>Verdict</th></tr></thead><tbody>
+    <tr><td>1. Peptide and oral platform</td><td>Novo's oral peptide platform is a moat Lilly can't copy quickly.</td><td>The Wegovy pill launched in the US in January 2026, sold DKK 5.4bn in Q3 and held about 80% of US new-to-brand pill prescriptions. A 25 mg Ozempic pill was approved on 2 December for a January 2027 launch.</td><td><span class="verdict ok">On track</span></td></tr>
+    <tr><td>2. The 2026 guide is too conservative</td><td>The set-up is beat-and-raise, not a third cut.</td><td>Guidance was raised three times, from a 5% to 13% decline in February to −2% to +2% at CER in November.</td><td><span class="verdict ok">Played out</span></td></tr>
+    <tr><td>3. Duopoly, not Lilly-takes-all</td><td>Differentiated labels keep Novo in the game.</td><td>Wegovy kept over 50% of US branded obesity new-patient starts, but US injectable Wegovy sales fell 13% at CER in Q3.</td><td><span class="verdict mix">Mixed</span></td></tr>
+    <tr><td>4. Fortress at a discount</td><td>The multiple discount to Lilly should close.</td><td>It widened. Normalized P/E is 9.8x for Novo against 41.7x for Lilly, and the stock is down 13% from the pitch price.</td><td><span class="verdict bad">Not yet</span></td></tr>
+    <tr><td>Pipeline (not a pillar)</td><td>CagriSema and amycretin extend the franchise.</td><td>Ziltivekimab missed its late-stage goals (DKK 4.6bn impairment). CagriSema showed 21% weight loss in REDEFINE 9; the FDA decision was expected in Q4 2026.</td><td><span class="verdict mix">Mixed</span></td></tr>
+    </tbody></table>
+    <p class="cap">Sources: Novo Nordisk Q3 2026 company announcement (4 Nov 2026) and Annual Report 2025 p.16; Reuters via Finimize (pill share, US Wegovy); 24/7 Wall St (3 Dec 2026); StockAnalysis and Morningstar (16 Dec 2026).</p></div></div>
+</section>
+
+{{TEXT_P10B}}
+<section class="lab" aria-label="Football field of valuation ranges">
+  <div class="controls"><div class="ctl"><span class="t">Football field</span><div class="hint">Every way of valuing Novo on one axis. Hover a bar for its source. The black tick is the point estimate; dashed lines are the pitch price, the street's average target and my target.</div></div>
+    <div class="status" style="grid-template-columns:1fr 1fr"><div class="stat"><div class="k">Bear case</div><div class="v">$49.29</div></div><div class="stat"><div class="k">Bull case</div><div class="v">$74.87</div></div></div></div>
+  <div class="stage"><div class="panel"><h3>Implied value per ADR (USD)</h3><div id="inv_ff"></div>
+    <p class="cap">DCF and comps ranges come from the corrected model (WACC 7.6%, terminal growth 2.5%, exit 16x). Peer multiples are the April 2026 pricing-date set. Forward EPS is the 16 Dec price divided by the forward P/E of 12.17 (StockAnalysis).</p></div></div>
+</section>
+
+{{TEXT_P10C}}
+<section class="lab" aria-label="Revenue build by product and scenario">
+  <div class="controls">
+    <div class="ctl"><span class="t">Scenario</span>
+      <div class="seg" role="group" aria-label="Scenario" id="inv_scen"><button type="button" data-v="Bear">Bear</button><button type="button" data-v="Base" aria-pressed="true">Base</button><button type="button" data-v="Bull">Bull</button></div>
+      <div class="hint">Bull and bear move every product's growth rate by 5 points a year and amycretin sales by 25%, as in the pitch model.</div></div>
+    <div class="status" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><div class="k">2030E revenue</div><div class="v" id="inv_st_rev"></div></div>
+      <div class="stat"><div class="k">CAGR 2025A to 2030E</div><div class="v" id="inv_st_cagr"></div></div>
+      <div class="stat"><div class="k">2030E EPS</div><div class="v" id="inv_st_eps"></div></div>
+      <div class="stat"><div class="k">Weighted target</div><div class="v acc" id="inv_st_tgt"></div></div></div></div>
+  <div class="stage">
+    <div class="panel"><h3>Revenue by product, USD bn (hover a year)</h3><div id="inv_rev"></div></div>
+    <div class="panel"><h3>Base case: where the 2030E revenue comes from</h3><div id="inv_walk"></div><p class="cap">Every bar links to the Revenue_Build sheet; the walk reconciles to the 2030E total exactly.</p></div>
+  </div>
+</section>
+
+{{TEXT_P10D}}
+<section class="lab" aria-label="Prescriber evidence and an Ozempic stress test">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="inv_oz">Ozempic growth vs. the pitch</label><input type="range" id="inv_oz" min="0" max="5" step="1" value="2">
+      <div class="lamread">Shift: <b id="inv_oz_v"></b></div>
+      <div class="hint">The pitch assumed Ozempic falls 10% in 2026 and 5% in 2027, then grows 1% to 3%. Path at this setting, 2026E to 2030E: <b id="inv_oz_path"></b>.</div></div>
+    <div class="status" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><div class="k">2030E Ozempic</div><div class="v" id="inv_oz_rev"></div></div>
+      <div class="stat"><div class="k">2030E revenue</div><div class="v" id="inv_oz_tot"></div></div>
+      <div class="stat"><div class="k">Weighted target</div><div class="v acc" id="inv_oz_w"></div></div>
+      <div class="stat"><div class="k">Upside from $39.61</div><div class="v" id="inv_oz_up"></div></div></div></div>
+  <div class="stage">
+    <div class="panel"><h3>Share of prescribers who are Lilly-led, by specialty (Part 5 sample)</h3><div id="inv_spec"></div>
+      <p class="cap">Primary care physicians are <b id="inv_pcp"></b> of the 2,000 sampled prescribers. Computed live from the same data as Part 5.</p></div>
+    <div class="panel"><h3>How sticky are prescribers?</h3>
+      <table class="cmp"><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Prescribers leaning Novo in 2023 who were Lilly-led in 2024 (n = <span id="inv_flip_nn"></span>)</td><td id="inv_flip_n"></td></tr>
+      <tr><td>Prescribers leaning Lilly in 2023 who were Novo-led in 2024 (n = <span id="inv_flip_ln"></span>)</td><td id="inv_flip_l"></td></tr>
+      <tr><td>Lilly share of Lilly + Novo GLP-1 claims, all Medicare Part D prescribers, 2023</td><td id="inv_med23"></td></tr>
+      <tr><td>Same share, 2024</td><td id="inv_med24"></td></tr>
+      <tr><td>Same share among the <span id="inv_mednewn"></span> prescribers new to GLP-1s in 2024</td><td id="inv_mednew"></td></tr>
+      </tbody></table>
+      <p class="cap">The Medicare-wide rows come from the full raw CMS files (scripts/extension_facts.py), not the 2,000-prescriber sample. Each stress-test setting is a full recalculation of the Excel model.</p></div>
+  </div>
+</section>
+
+{{TEXT_P10E}}
+<section class="lab" aria-label="Re-rating calculator">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="inv_pe">Forward P/E the market pays</label><input type="range" id="inv_pe" min="8" max="45" step="0.5" value="12">
+      <div class="lamread">Multiple: <b id="inv_pe_v"></b></div>
+      <div class="hint">Forward EPS is held at $3.25. Price = P/E × forward EPS.</div></div>
+    <div class="status" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><div class="k">Implied price</div><div class="v acc" id="inv_pe_price"></div></div>
+      <div class="stat"><div class="k">vs. $39.61</div><div class="v" id="inv_pe_up"></div></div></div></div>
+  <div class="stage"><div class="panel"><h3>Where Novo trades vs. where my target puts it</h3><div id="inv_pe_plot"></div>
+    <p class="cap">Lilly's multiple is Morningstar's normalized P/E on 16 Dec 2026; Novo's is the forward P/E from StockAnalysis on the same day.</p></div></div>
+</section>
+{{TEXT_P10F}}
+<p class="cap">Files: the corrected model (<code>extension/NVO_Financial_Model_v2.xlsx</code>, with a <code>Dec2026_Update</code> sheet and a comment on every corrected cell) and the corrected deck (<code>extension/NVO_Pitch_Deck_v2.pptx</code>) are in the repository.</p>
+
 <!-- =================================================================== SCRIPTS -->
 <h2 id="scripts">Replicate this activity in your own IDE</h2>
 <p>The two scripts load the cleaned data and the partition this page exports, and reproduce every coefficient and error at the default settings. Each prints a table comparing its own values with the page's and flags any difference beyond three significant digits.</p>
@@ -436,10 +531,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <div class="codewrap" id="code-r"><div class="codebar"><span>replication.R <em>base R only</em></span><button class="b link copy" type="button" data-target="src-r">Copy script</button></div><pre><code id="src-r">{{R_SCRIPT}}</code></pre></div>
 <div class="codewrap" id="code-py" hidden><div class="codebar"><span>replication.py <em>needs numpy, pandas and scipy</em></span><button class="b link copy" type="button" data-target="src-py">Copy script</button></div><pre><code id="src-py">{{PY_SCRIPT}}</code></pre></div>
 </main>
-<footer>Data: CDC PLACES 2025 release; CMS Medicare Part D Prescribers, 2023 and 2024. Every model is estimated in the browser.</footer>
+<footer>Data: CDC PLACES 2025 release; CMS Medicare Part D Prescribers, 2023 and 2024. Every model in Parts 1 to 9 is estimated in the browser. Part 10 uses the NVO pitch model and market data as of 16 Dec 2026.</footer>
 <script>
 var DATA_REG = {{DATA_REG}};
 var DATA_CLS = {{DATA_CLS}};
+var DATA_INV = {{DATA_INV}};
 </script>
 <script>
 {{ENGINE}}
@@ -447,6 +543,7 @@ var DATA_CLS = {{DATA_CLS}};
 {{UI_COMMON}}
 {{UI_REG}}
 {{UI_CLS}}
+{{UI_INV}}
 </script>
 </body>
 </html>
