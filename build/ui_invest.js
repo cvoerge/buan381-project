@@ -158,12 +158,158 @@ var INV = (function () {
     $("inv_pcp").textContent = pct(spec["Primary care physician"][1] / rows.length, 0);
   }
 
+
+  /* ---------- 7. Price since the pitch, with events ---------- */
+  function priceChart() {
+    var mode = U.segGet("inv_pxmode") || "px", host = $("inv_px"), W = 760, H = 300, L = 50, R = 20, T = 18, B = 34;
+    var s = svg(W, H, host), tip = tipper(host), nv = X.px_series.nvo, ll = X.px_series.lly, n = nv.length;
+    var base = 0; nv.forEach(function (r, i) { if (r[0] === "2026-05-07") base = i; });
+    var a = nv.map(function (r) { return mode === "px" ? r[1] : r[1] / nv[base][1] * 100; });
+    var b = ll.map(function (r) { return r[1] / ll[base][1] * 100; });
+    var all = mode === "px" ? a.concat([X.px.target, 30]) : a.concat(b);
+    var lo = Math.floor(Math.min.apply(null, all) / 5) * 5, hi = Math.ceil(Math.max.apply(null, all) / 5) * 5;
+    if (mode === "px") { lo = 30; hi = 65; }
+    var x = function (i) { return L + i / (n - 1) * (W - L - R); }, y = function (v) { return H - B - (v - lo) / (hi - lo) * (H - B - T); };
+    U.niceTicks(lo, hi, 6).forEach(function (v) { el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "#EAEEEC" }, s); txt(s, L - 6, y(v) + 4, mode === "px" ? "$" + v : String(v), { "text-anchor": "end", "font-size": 11, fill: "#5E6B6E" }); });
+    var lastM = "";
+    nv.forEach(function (r, i) { var m = r[0].slice(0, 7); if (m !== lastM) { lastM = m; txt(s, x(i), H - 14, ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m.slice(5)], { "font-size": 11, fill: "#5E6B6E" }); } });
+    if (mode === "px") {
+      el("line", { x1: L, x2: W - R, y1: y(X.px.target), y2: y(X.px.target), stroke: "#0E7C7B", "stroke-dasharray": "5 4" }, s);
+      txt(s, x(Math.round(n * 0.64)), y(X.px.target) - 5, "My target $" + X.px.target.toFixed(2), { "font-size": 11, fill: "#0E7C7B", "font-weight": 600 });
+      el("line", { x1: L, x2: W - R, y1: y(X.px.analyst), y2: y(X.px.analyst), stroke: "#B45309", "stroke-dasharray": "5 4" }, s);
+      txt(s, x(Math.round(n * 0.64)), y(X.px.analyst) - 5, "Street $" + X.px.analyst.toFixed(2), { "font-size": 11, fill: "#B45309", "font-weight": 600 });
+    } else {
+      el("polyline", { points: b.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" "), fill: "none", stroke: "#B45309", "stroke-width": 2 }, s);
+      txt(s, x(n - 1) - 4, y(b[n - 1]) - 8, "Lilly " + (b[n - 1] - 100 >= 0 ? "+" : "") + (b[n - 1] - 100).toFixed(0) + "%", { "text-anchor": "end", "font-size": 11, fill: "#B45309", "font-weight": 600 });
+      txt(s, x(n - 1) - 4, y(a[n - 1]) + 16, "Novo " + (a[n - 1] - 100 >= 0 ? "+" : "") + (a[n - 1] - 100).toFixed(0) + "%", { "text-anchor": "end", "font-size": 11, fill: "#1E3A8A", "font-weight": 600 });
+      el("line", { x1: L, x2: W - R, y1: y(100), y2: y(100), stroke: "#5E6B6E", "stroke-dasharray": "3 4" }, s);
+    }
+    el("polyline", { points: a.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" "), fill: "none", stroke: "#1E3A8A", "stroke-width": 2.2 }, s);
+    X.events.forEach(function (ev, j) {
+      var i = -1; nv.forEach(function (r, k) { if (r[0] === ev[0]) i = k; }); if (i < 0) return;
+      el("line", { x1: x(i), x2: x(i), y1: T, y2: H - B, stroke: "#C9D2D5" }, s);
+      var c = el("circle", { cx: x(i), cy: y(a[i]), r: 5.5, fill: j === 1 ? "#C8372D" : "#0E7C7B", stroke: "#fff", "stroke-width": 1.5 }, s);
+      txt(s, x(i) + 4, T + 10 + (j % 3) * 13, String(j + 1), { "font-size": 10.5, "font-weight": 700, fill: "#5E6B6E" });
+      c.addEventListener("mousemove", function (e) { tip.show("<b>" + ev[0] + "</b><br>" + ev[1] + "<br>Close $" + nv[i][1].toFixed(2), e); });
+      c.addEventListener("mouseleave", tip.hide);
+    });
+    var cross = el("line", { x1: 0, x2: 0, y1: T, y2: H - B, stroke: "#1C2426", opacity: 0 }, s);
+    var hit = el("rect", { x: L, y: T, width: W - L - R, height: H - B - T, fill: "transparent" }, s);
+    s.appendChild(hit);
+    X.events.forEach(function () {});
+    hit.addEventListener("mousemove", function (e) {
+      var r = s.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1))));
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 0.35);
+      var h = "<b>" + nv[i][0] + "</b><br>NVO $" + nv[i][1].toFixed(2) + (mode === "px" ? "" : " (index " + a[i].toFixed(1) + ")") + "<br>LLY $" + ll[i][1].toFixed(2) + (mode === "px" ? "" : " (index " + b[i].toFixed(1) + ")");
+      X.events.forEach(function (ev) { if (ev[0] === nv[i][0]) h += "<br><span class='m'>" + ev[1] + "</span>"; });
+      tip.show(h, e);
+    });
+    hit.addEventListener("mouseleave", function () { cross.setAttribute("opacity", 0); tip.hide(); });
+    $("inv_px_legend").innerHTML = X.events.map(function (ev, j) { return "<b>" + (j + 1) + "</b> " + ev[1] + " (" + ev[0].slice(5).replace("-", "/") + ")"; }).join(" · ");
+    var gHost = $("inv_guid"), GW = 760, GH = 150, GL = 90, s2 = svg(GW, GH, gHost), gx = function (v) { return GL + (v + 15) / 20 * (GW - GL - 30); };
+    for (var v = -14; v <= 4; v += 2) { el("line", { x1: gx(v), x2: gx(v), y1: 6, y2: GH - 22, stroke: v === 0 ? "#5E6B6E" : "#EAEEEC" }, s2); txt(s2, gx(v), GH - 6, (v > 0 ? "+" : "") + v + "%", { "text-anchor": "middle", "font-size": 10.5, fill: "#5E6B6E" }); }
+    X.guidance.forEach(function (g, i) {
+      var yy = 10 + i * 28; txt(s2, GL - 8, yy + 14, g[0], { "text-anchor": "end", "font-size": 11.5 });
+      el("rect", { x: gx(g[1]), y: yy + 3, width: gx(g[2]) - gx(g[1]), height: 16, rx: 3, fill: i === 0 ? "#C9D2D5" : "#0E7C7B", opacity: 0.4 + i * 0.2 }, s2);
+      txt(s2, gx(g[2]) + 5, yy + 15, g[1] + "% to " + (g[2] > 0 ? "+" : "") + g[2] + "%", { "font-size": 11, fill: "#1C2426" });
+    });
+  }
+
+  /* ---------- 8. Probability-weighted return ---------- */
+  function probWeighted() {
+    var pb = +$("inv_pbear").value / 100, pu = +$("inv_pbull").value / 100;
+    if (pb + pu > 1) { if (this && this.id === "inv_pbear") { pu = 1 - pb; $("inv_pbull").value = Math.round(pu * 100); } else { pb = 1 - pu; $("inv_pbear").value = Math.round(pb * 100); } }
+    var pm = 1 - pb - pu, sc = X.scen, ev = pb * sc.Bear.w + pm * sc.Base.w + pu * sc.Bull.w;
+    $("inv_pbear_v").textContent = pct(pb, 0); $("inv_pbull_v").textContent = pct(pu, 0); $("inv_pbase_v").textContent = pct(pm, 0);
+    $("inv_ev").textContent = usd(ev); $("inv_ev_up").textContent = (ev / X.px.now - 1 >= 0 ? "+" : "") + pct(ev / X.px.now - 1, 0);
+    var host = $("inv_pw"), W = 760, H = 210, L = 70, R = 20, T = 14, B = 28, s = svg(W, H, host), hi = 80;
+    var y = function (v) { return H - B - v / hi * (H - B - T); }, items = [["Bear", sc.Bear.w, pb, "#C8372D"], ["Base", sc.Base.w, pm, "#1E3A8A"], ["Bull", sc.Bull.w, pu, "#0E7C7B"]];
+    for (var v = 0; v <= hi; v += 20) { el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "#EAEEEC" }, s); txt(s, L - 6, y(v) + 4, "$" + v, { "text-anchor": "end", "font-size": 11, fill: "#5E6B6E" }); }
+    var cw = (W - L - R) / 4;
+    items.forEach(function (it, i) {
+      var cx = L + cw * (i + 0.5), bw = 30 + it[2] * 110;
+      el("rect", { x: cx - bw / 2, y: y(it[1]), width: bw, height: y(0) - y(it[1]), fill: it[3], opacity: 0.25 + it[2] * 0.75, rx: 3 }, s);
+      txt(s, cx, y(it[1]) - 6, usd(it[1]), { "text-anchor": "middle", "font-size": 11.5, "font-weight": 600 });
+      txt(s, cx, H - 10, it[0] + " · " + pct(it[2], 0), { "text-anchor": "middle", "font-size": 11 });
+    });
+    var cx = L + cw * 3.5;
+    el("rect", { x: cx - 36, y: y(ev), width: 72, height: y(0) - y(ev), fill: "#6D28D9", rx: 3 }, s);
+    txt(s, cx, y(ev) - 6, usd(ev), { "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: "#6D28D9" });
+    txt(s, cx, H - 10, "Expected", { "text-anchor": "middle", "font-size": 11, "font-weight": 600 });
+    el("line", { x1: L, x2: W - R, y1: y(X.px.now), y2: y(X.px.now), stroke: "#C8372D", "stroke-width": 1.5 }, s);
+    txt(s, L + 4, y(X.px.now) - 5, "Today $" + X.px.now.toFixed(2), { "font-size": 11, fill: "#C8372D", "font-weight": 600 });
+  }
+
+  /* ---------- 9. Obesity map by state (tile grid) ---------- */
+  var TILE = { AK: [0, 0], ME: [11, 0], WI: [6, 1], VT: [10, 1], NH: [11, 1], WA: [1, 2], ID: [2, 2], MT: [3, 2], ND: [4, 2], MN: [5, 2], IL: [6, 2], MI: [7, 2], NY: [9, 2], MA: [10, 2],
+    OR: [1, 3], NV: [2, 3], WY: [3, 3], SD: [4, 3], IA: [5, 3], IN: [6, 3], OH: [7, 3], PA: [8, 3], NJ: [9, 3], CT: [10, 3], RI: [11, 3],
+    CA: [1, 4], UT: [2, 4], CO: [3, 4], NE: [4, 4], MO: [5, 4], KY: [6, 4], WV: [7, 4], VA: [8, 4], MD: [9, 4], DE: [10, 4],
+    AZ: [2, 5], NM: [3, 5], KS: [4, 5], AR: [5, 5], TN: [6, 5], NC: [7, 5], SC: [8, 5], DC: [9, 5], OK: [4, 6], LA: [5, 6], MS: [6, 6], AL: [7, 6], GA: [8, 6], HI: [0, 7], TX: [4, 7], FL: [9, 7] };
+  function stateMap() {
+    var metric = U.segGet("inv_map") || "obesity", rows = DATA_REG, n = rows.length, mx = 0, my = 0, sxx = 0, sxy = 0;
+    rows.forEach(function (r) { mx += r.inactivity; my += r.obesity; }); mx /= n; my /= n;
+    rows.forEach(function (r) { sxx += (r.inactivity - mx) * (r.inactivity - mx); sxy += (r.inactivity - mx) * (r.obesity - my); });
+    var b1 = sxy / sxx, b0 = my - b1 * mx, st = {};
+    rows.forEach(function (r) { var o = st[r.state] = st[r.state] || { n: 0, ob: 0, ia: 0, res: 0 }; o.n++; o.ob += r.obesity; o.ia += r.inactivity; o.res += r.obesity - (b0 + b1 * r.inactivity); });
+    Object.keys(st).forEach(function (k) { var o = st[k]; o.ob /= o.n; o.ia /= o.n; o.res /= o.n; });
+    var val = function (o) { return metric === "obesity" ? o.ob : metric === "inactivity" ? o.ia : o.res; };
+    var vals = Object.keys(st).map(function (k) { return val(st[k]); }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (metric === "res") { hi = Math.max(Math.abs(lo), Math.abs(hi)); lo = -hi; }
+    function col(v) {
+      var t = (v - lo) / (hi - lo);
+      if (metric === "res") { var u = Math.abs(t - 0.5) * 2; return t >= 0.5 ? mix([244, 246, 244], [200, 55, 45], u) : mix([244, 246, 244], [30, 58, 138], u); }
+      return mix([234, 241, 240], [14, 124, 123], t);
+    }
+    function mix(a, b, t) { return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")"; }
+    var host = $("inv_map_svg"), W = 760, cs = 56, s = svg(W, 8 * cs + 50, host), tip = tipper(host), ox = (W - 12 * cs) / 2;
+    Object.keys(TILE).forEach(function (k) {
+      var p = TILE[k], o = st[k], gx = ox + p[0] * cs, gy = p[1] * cs;
+      var r = el("rect", { x: gx + 2, y: gy + 2, width: cs - 4, height: cs - 4, rx: 5, fill: o ? col(val(o)) : "#FFFFFF", stroke: o ? "none" : "#C9D2D5", "stroke-dasharray": o ? "none" : "3 3" }, s);
+      var dark = o && (metric === "res" ? Math.abs((val(o) - lo) / (hi - lo) - 0.5) > 0.3 : (val(o) - lo) / (hi - lo) > 0.55);
+      txt(s, gx + cs / 2, gy + cs / 2 - 2, k, { "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: dark ? "#fff" : "#1C2426", stroke: "none" });
+      txt(s, gx + cs / 2, gy + cs / 2 + 13, o ? (metric === "res" ? (val(o) >= 0 ? "+" : "") + val(o).toFixed(1) : val(o).toFixed(1)) : "n/a", { "text-anchor": "middle", "font-size": 10.5, fill: dark ? "#fff" : "#5E6B6E", stroke: "none" });
+      r.addEventListener("mousemove", function (e) { tip.show(o ? "<b>" + k + "</b> · " + o.n + " counties<br>Obesity " + o.ob.toFixed(1) + "%<br>Inactivity " + o.ia.toFixed(1) + "%<br>Obesity vs. what inactivity predicts: " + (o.res >= 0 ? "+" : "") + o.res.toFixed(1) + " pts" : "<b>" + k + "</b><br>No county estimates in the 2025 PLACES release (dropped in cleaning)", e); });
+      r.addEventListener("mouseleave", tip.hide);
+    });
+    var ly = 8 * cs + 18, lw = 240, lx = (W - lw) / 2;
+    for (var i = 0; i < 40; i++) el("rect", { x: lx + i * lw / 40, y: ly, width: lw / 40 + 0.5, height: 10, fill: col(lo + (hi - lo) * i / 39) }, s);
+    var f = function (v) { return metric === "res" ? (v >= 0 ? "+" : "") + v.toFixed(1) + " pts" : v.toFixed(1) + "%"; };
+    txt(s, lx - 6, ly + 9, f(lo), { "text-anchor": "end", "font-size": 11, fill: "#5E6B6E" }); txt(s, lx + lw + 6, ly + 9, f(hi), { "font-size": 11, fill: "#5E6B6E" });
+    $("inv_map_note").textContent = metric === "res" ? "Each county's obesity minus what a straight line on physical inactivity predicts (obesity = " + b0.toFixed(2) + " + " + b1.toFixed(3) + " × inactivity, fitted on all " + n + " counties), averaged by state. Red: more obesity than inactivity alone explains." : "Average of the state's counties, not population-weighted.";
+  }
+
+  /* ---------- 10. DCF heatmaps ---------- */
+  function heat(hostId, grid, rowLab, colLab, colFmt, title) {
+    var host = $(hostId), W = 370, H = 250, L = 64, T = 34, cw = (W - L - 8) / 5, ch = (H - T - 30) / 5, s = svg(W, H, host), tip = tipper(host);
+    txt(s, L + 2.5 * cw, 14, title, { "text-anchor": "middle", "font-size": 11.5, "font-weight": 600 });
+    function col(v) { var u = Math.max(-1, Math.min(1, (v / X.px.now - 1) / 1.2)); var a = [244, 246, 244], b = u >= 0 ? [14, 124, 123] : [200, 55, 45], t = Math.abs(u); return "rgb(" + a.map(function (q, i) { return Math.round(q + (b[i] - q) * t); }).join(",") + ")"; }
+    grid.forEach(function (row, i) {
+      txt(s, L - 6, T + i * ch + ch / 2 + 4, (rowLab[i] * 100).toFixed(2) + "%", { "text-anchor": "end", "font-size": 10.5, fill: "#5E6B6E" });
+      row.forEach(function (v, j) {
+        var r = el("rect", { x: L + j * cw + 1, y: T + i * ch + 1, width: cw - 2, height: ch - 2, fill: col(v), stroke: i === 2 && j === 2 ? "#1C2426" : "none", "stroke-width": 2 }, s);
+        txt(s, L + j * cw + cw / 2, T + i * ch + ch / 2 + 4, "$" + v.toFixed(0), { "text-anchor": "middle", "font-size": 11, fill: (v / X.px.now - 1) > 0.6 ? "#fff" : "#1C2426", stroke: "none" });
+        r.addEventListener("mousemove", function (e) { tip.show("WACC " + (rowLab[i] * 100).toFixed(2) + "% · " + colFmt(colLab[j]) + "<br><b>$" + v.toFixed(2) + "</b> per ADR<br>" + (v / X.px.now - 1 >= 0 ? "+" : "") + pct(v / X.px.now - 1, 0) + " vs. $" + X.px.now.toFixed(2) + (i === 2 && j === 2 ? "<br><span class='m'>Base case</span>" : ""), e); });
+        r.addEventListener("mouseleave", tip.hide);
+      });
+    });
+    colLab.forEach(function (c, j) { txt(s, L + j * cw + cw / 2, T - 6, colFmt(c), { "text-anchor": "middle", "font-size": 10.5, fill: "#5E6B6E" }); });
+    txt(s, 4, H - 8, "Rows: WACC", { "font-size": 10.5, fill: "#5E6B6E" });
+  }
+  function heatmaps() {
+    var S = X.sens;
+    heat("inv_heat_g", S.gordon, S.wacc, S.g, function (g) { return "g " + (g * 100).toFixed(1) + "%"; }, "Gordon growth: WACC × terminal growth");
+    heat("inv_heat_x", S.exit, S.wacc, S.mult, function (m) { return m + "x"; }, "Exit multiple: WACC × EV/EBITDA");
+  }
+
   function init() {
     football(); walk(); evidence();
     U.segOn("inv_scen", revenue); revenue();
     $("inv_oz").addEventListener("input", ozempic); ozempic();
     $("inv_pe").addEventListener("input", rerate); rerate();
-    var tid; window.addEventListener("resize", function () { clearTimeout(tid); tid = setTimeout(function () { football(); revenue(); walk(); evidence(); rerate(); }, 150); });
+    U.segOn("inv_pxmode", priceChart); priceChart();
+    $("inv_pbear").addEventListener("input", probWeighted); $("inv_pbull").addEventListener("input", probWeighted); probWeighted();
+    U.segOn("inv_map", stateMap); stateMap(); heatmaps();
+    var tid; window.addEventListener("resize", function () { clearTimeout(tid); tid = setTimeout(function () { football(); revenue(); walk(); evidence(); rerate(); priceChart(); probWeighted(); stateMap(); heatmaps(); }, 150); });
   }
   return { init: init };
 })();

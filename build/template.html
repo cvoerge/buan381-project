@@ -458,12 +458,34 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     <p class="cap">Sources: Novo Nordisk Q3 2026 company announcement (4 Nov 2026) and Annual Report 2025 p.16; Reuters via Finimize (pill share, US Wegovy); 24/7 Wall St (3 Dec 2026); StockAnalysis and Morningstar (16 Dec 2026).</p></div></div>
 </section>
 
+<section class="lab" aria-label="Novo share price since the pitch">
+  <div class="controls">
+    <div class="ctl"><span class="t">View</span>
+      <div class="seg" role="group" aria-label="Price view" id="inv_pxmode"><button type="button" data-v="px" aria-pressed="true">NVO price</button><button type="button" data-v="idx">NVO vs. Lilly</button></div>
+      <div class="hint">"NVO vs. Lilly" sets both stocks to 100 on the pitch date, 7 May 2026. Hover the chart for any day's close; hover a dot for the event.</div></div>
+    <div class="status" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><div class="k">NVO, pitch to 16 Dec</div><div class="v truth">−13%</div></div>
+      <div class="stat"><div class="k">Guidance raises</div><div class="v acc">3</div></div></div></div>
+  <div class="stage">
+    <div class="panel"><h3>NVO share price, May to December 2026</h3><div id="inv_px"></div><p class="cap" id="inv_px_legend"></p>
+      <p class="cap">Daily closes from Yahoo Finance (NYSE ADR, through 17 Dec 2026). Yahoo's 7 May close was $45.80; the deck cover used $45.76.</p></div>
+    <div class="panel"><h3>2026 adjusted sales growth guidance at CER, as it was raised</h3><div id="inv_guid"></div>
+      <p class="cap">Sources: Annual Report 2025 p.16 (February); company announcements of 6 May, 4 Aug and 4 Nov 2026.</p></div>
+  </div>
+</section>
+
 {{TEXT_P10B}}
 <section class="lab" aria-label="Football field of valuation ranges">
   <div class="controls"><div class="ctl"><span class="t">Football field</span><div class="hint">Every way of valuing Novo on one axis. Hover a bar for its source. The black tick is the point estimate; dashed lines are the pitch price, the street's average target and my target.</div></div>
     <div class="status" style="grid-template-columns:1fr 1fr"><div class="stat"><div class="k">Bear case</div><div class="v">$49.29</div></div><div class="stat"><div class="k">Bull case</div><div class="v">$74.87</div></div></div></div>
   <div class="stage"><div class="panel"><h3>Implied value per ADR (USD)</h3><div id="inv_ff"></div>
     <p class="cap">DCF and comps ranges come from the corrected model (WACC 7.6%, terminal growth 2.5%, exit 16x). Peer multiples are the April 2026 pricing-date set. Forward EPS is the 16 Dec price divided by the forward P/E of 12.17 (StockAnalysis).</p></div></div>
+</section>
+
+<section class="lab" aria-label="DCF sensitivity heatmaps">
+  <div class="controls"><div class="ctl"><span class="t">DCF sensitivity</span><div class="hint">Each cell is the implied price per ADR from the corrected model. Green is upside from today's $39.61, red is downside; the outlined cell is the base case. Hover a cell for the exact value.</div></div></div>
+  <div class="stage"><div class="panel"><div class="two"><div id="inv_heat_g"></div><div id="inv_heat_x"></div></div>
+    <p class="cap">Every cell of both grids is above today's price: even at an 8.6% WACC and 1.5% terminal growth the Gordon DCF gives $40.79.</p></div></div>
 </section>
 
 {{TEXT_P10C}}
@@ -484,6 +506,14 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 </section>
 
 {{TEXT_P10D}}
+<section class="lab" aria-label="Obesity by state">
+  <div class="controls">
+    <div class="ctl"><span class="t">Map shows</span>
+      <div class="seg wrap2" role="group" aria-label="Map metric" id="inv_map"><button type="button" data-v="obesity" aria-pressed="true">Adult obesity rate</button><button type="button" data-v="inactivity">Physical inactivity</button><button type="button" data-v="res">Obesity above what inactivity predicts</button></div>
+      <div class="hint">Computed live from the Part 1 county data. Kentucky and Pennsylvania have no county estimates in this release.</div></div></div>
+  <div class="stage"><div class="panel"><h3>Where the demand is: the county data by state</h3><div id="inv_map_svg"></div><p class="cap" id="inv_map_note"></p></div></div>
+</section>
+
 <section class="lab" aria-label="Prescriber evidence and an Ozempic stress test">
   <div class="controls">
     <div class="ctl"><label class="t" for="inv_oz">Ozempic growth vs. the pitch</label><input type="range" id="inv_oz" min="0" max="5" step="1" value="2">
@@ -521,6 +551,17 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
   <div class="stage"><div class="panel"><h3>Where Novo trades vs. where my target puts it</h3><div id="inv_pe_plot"></div>
     <p class="cap">Lilly's multiple is Morningstar's normalized P/E on 16 Dec 2026; Novo's is the forward P/E from StockAnalysis on the same day.</p></div></div>
 </section>
+<section class="lab" aria-label="Probability-weighted return">
+  <div class="controls">
+    <div class="ctl"><label class="t" for="inv_pbear">Chance of the bear case</label><input type="range" id="inv_pbear" min="0" max="100" step="5" value="25"><div class="lamread">Bear: <b id="inv_pbear_v"></b></div></div>
+    <div class="ctl"><label class="t" for="inv_pbull">Chance of the bull case</label><input type="range" id="inv_pbull" min="0" max="100" step="5" value="25"><div class="lamread">Bull: <b id="inv_pbull_v"></b> · Base gets the rest: <b id="inv_pbase_v"></b></div></div>
+    <div class="status" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><div class="k">Expected value</div><div class="v acc" id="inv_ev"></div></div>
+      <div class="stat"><div class="k">vs. $39.61</div><div class="v" id="inv_ev_up"></div></div></div></div>
+  <div class="stage"><div class="panel"><h3>Probability-weighted target</h3><div id="inv_pw"></div>
+    <p class="cap">Scenario targets are the model's weighted targets: bear $49.29, base $61.01, bull $74.87. Bar width and shade grow with the probability you assign. Set your own odds; the defaults are just a starting point.</p></div></div>
+</section>
+
 {{TEXT_P10F}}
 <p class="cap">Files: the corrected model (<code>extension/NVO_Financial_Model_v2.xlsx</code>, with a <code>Dec2026_Update</code> sheet and a comment on every corrected cell) and the corrected deck (<code>extension/NVO_Pitch_Deck_v2.pptx</code>) are in the repository.</p>
 
